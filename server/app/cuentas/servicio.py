@@ -70,12 +70,12 @@ def find_account(db: Session, username: str) -> Account | None:
 
 
 def create_account(
-    db: Session, *, username: str, password: str, name: str, birth_date: date, is_admin: bool = False
+    db: Session, *, username: str, password: str, name: str, birth_date: date, relationship: str, is_admin: bool = False
 ) -> Account:
     validate_password(password)
     if find_account(db, username):
         raise UsuarioExiste("Ese nombre de usuario ya está en uso.")
-    member = Member(name=name, birth_date=birth_date)
+    member = Member(name=name, birth_date=birth_date, relationship=relationship)
     db.add(member)
     db.flush()
     account = Account(

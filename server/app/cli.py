@@ -27,6 +27,7 @@ def _crear_cuenta(db: Session, args: argparse.Namespace) -> None:
         password=_leer_contrasena(),
         name=args.nombre,
         birth_date=date.fromisoformat(args.nacimiento),
+        relationship=args.parentesco,
         is_admin=args.admin,
     )
     tipo = "administradora" if cuenta.is_admin else "normal"
@@ -58,6 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     crear.add_argument("--usuario", required=True)
     crear.add_argument("--nombre", required=True)
     crear.add_argument("--nacimiento", required=True, help="Fecha de nacimiento, AAAA-MM-DD")
+    crear.add_argument("--parentesco", required=True, help="Por ejemplo: madre, hijo, abuela")
     crear.add_argument("--admin", action="store_true", help="Administrador de la familia")
     crear.set_defaults(func=_crear_cuenta)
 

@@ -5,6 +5,7 @@ import time
 from sqlalchemy.orm import Session
 
 from app.cuentas import servicio
+from app.familia import permisos
 from app.db import get_engine, ping
 
 log = logging.getLogger("worker")
@@ -31,8 +32,9 @@ def main() -> None:
             try:
                 with Session(get_engine()) as db:
                     servicio.cleanup(db)
+                    permisos.revisar_mayoria(db)
             except Exception as e:
-                log.error("falló la limpieza de sesiones vencidas: %s", type(e).__name__)
+                log.error("falló el mantenimiento periódico: %s", type(e).__name__)
         vuelta += 1
         for _ in range(INTERVAL_SECONDS):
             if stopping:

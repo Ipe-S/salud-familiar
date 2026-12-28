@@ -19,6 +19,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+CHILE_TIMEZONES = ("America/Santiago", "America/Punta_Arenas", "America/Coyhaique", "Pacific/Easter")
+
 NAMING = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",
@@ -47,6 +49,7 @@ class Member(Base):
 
     id: Mapped[uuid.UUID] = uuid_pk()
     name: Mapped[str] = mapped_column(Text)
+    relationship: Mapped[str] = mapped_column(Text)
     birth_date: Mapped[date] = mapped_column(Date)
     run: Mapped[str | None] = mapped_column(Text, unique=True)
     timezone: Mapped[str] = mapped_column(Text, server_default="America/Santiago")
@@ -143,4 +146,99 @@ class RecoveryCode(Base):
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = created_at()
+
+
+class HealthCoverage(Base):
+    """Previsión de salud. La vigente es la de fecha de inicio más reciente; las anteriores quedan como historial."""
+
+    __tablename__ = "health_coverage"
+    __table_args__ = (
+        CheckConstraint("kind IN ('fonasa', 'isapre', 'ffaa', 'particular', 'otra')", name="kind"),
+        CheckConstraint("kind <> 'fonasa' OR fonasa_tier IN ('A', 'B', 'C', 'D')", name="fonasa_tier"),
+        CheckConstraint("kind <> 'isapre' OR isapre_name IS NOT NULL", name="isapre_name"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    fonasa_tier: Mapped[str | None] = mapped_column(Text)
+    isapre_name: Mapped[str | None] = mapped_column(Text)
+    plan: Mapped[str | None] = mapped_column(Text)
+    detail: Mapped[str | None] = mapped_column(Text)
+    start_date: Mapped[date] = mapped_column(Date)
+    created_at: Mapped[datetime] = created_at()
+
+
+class SupplementaryInsurance(Base):
+    __tablename__ = "supplementary_insurance"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    insurer: Mapped[str] = mapped_column(Text)
+    plan: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at()
+
+
+CENTER_KINDS = (
+    "cesfam", "cecosf", "posta", "sapu_sar", "cosam", "hospital",
+    "crs_cdt", "clinica", "centro_privado", "laboratorio", "farmacia",
+)
+
+
+class HealthCenter(Base):
+    __tablename__ = "health_center"
+    __table_args__ = (CheckConstraint(f"kind IN {CENTER_KINDS}", name="kind"),)
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    name: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text)
+    address: Mapped[str | None] = mapped_column(Text)
+    phone: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at()
+
+
+class MemberHealthCenter(Base):
+    __tablename__ = "member_health_center"
+
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), primary_key=True)
+    center_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("health_center.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+
+
+class Invitation(Base):
+    __tablename__ = "invitation"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    code_hash: Mapped[str] = mapped_column(Text, unique=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = created_at()
+
+
+class DeletionRequest(Base):
+    """Primer paso de la eliminación definitiva; la confirmación es un paso separado."""
+
+    __tablename__ = "deletion_request"
+
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), primary_key=True)
+    code_hash: Mapped[str] = mapped_column(Text)
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Notice(Base):
+    """Aviso dentro de la app. No contiene datos de salud: solo el tipo y el integrante."""
+
+    __tablename__ = "notice"
+    __table_args__ = (UniqueConstraint("account_id", "member_id", "kind"),)
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
+    member_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()

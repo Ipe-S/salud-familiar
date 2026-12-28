@@ -17,11 +17,11 @@
 
 ## 3. Familia y permisos
 
-- [ ] 3.1 Implementar integrantes, previsión y centros de salud; verificar validación de RUN con casos válidos, inválidos y dígito K
-- [ ] 3.2 Implementar invitaciones de un solo uso; verificar códigos vigentes, vencidos y reutilizados
-- [ ] 3.3 Implementar `authorize()` y permisos por integrante; verificar una matriz de pruebas de rol, nivel y registro privado
-- [ ] 3.4 Agregar una prueba que recorra todas las rutas y falle si alguna no aplica autorización; verificar agregando una ruta insegura temporal
-- [ ] 3.5 Implementar reglas de menores y aviso a los 18 años; verificar con fechas simuladas
+- [x] 3.1 Implementar integrantes, previsión y centros de salud; verificar validación de RUN con casos válidos, inválidos y dígito K
+- [x] 3.2 Implementar invitaciones de un solo uso; verificar códigos vigentes, vencidos y reutilizados
+- [x] 3.3 Implementar `authorize()` y permisos por integrante; verificar una matriz de pruebas de rol, nivel y registro privado
+- [x] 3.4 Agregar una prueba que recorra todas las rutas y falle si alguna no aplica autorización; verificar agregando una ruta insegura temporal
+- [x] 3.5 Implementar reglas de menores y aviso a los 18 años; verificar con fechas simuladas
 
 ## 4. Historial
 

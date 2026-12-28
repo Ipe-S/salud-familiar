@@ -10,3 +10,5 @@
 - Comandos de administración de cuentas: `docker compose exec api python -m app.cli --help` (ver `docs/cuentas.md`).
 - Las pruebas que dependen de la hora usan el fixture `reloj` (`tests/conftest.py`); el código debe llamar `clock.now()`, nunca `datetime.now()` directo.
 - En esta terminal los heredocs de más de ~8 KB se cortan: escribir archivos grandes en partes o con la herramienta de archivos.
+- Toda ruta nueva con `{integrante_id}` debe usar `acceso_integrante(...)` (alias `Basico`, `Ver`, `Gestionar`, `Admin` en `app/familia/dependencias.py`); las demás exigen `sesion_actual`. `tests/test_rutas.py` falla si no. Las rutas públicas están listadas en esa prueba.
+- La decisión de acceso vive solo en `app/familia/autorizacion.py` (`authorize`); la matriz está en `tests/test_autorizacion.py`.

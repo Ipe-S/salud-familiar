@@ -17,20 +17,26 @@ El nombre de usuario no distingue mayúsculas: `Ana.Perez` y `ana.perez` son la 
 ## 1. Primera cuenta administradora
 
 ```bash
-docker compose exec api python -m app.cli crear-cuenta --usuario ana.perez --nombre "Ana Pérez" --nacimiento 1980-05-17 --admin
+docker compose exec api python -m app.cli crear-cuenta --usuario ana.perez --nombre "Ana Pérez" --nacimiento 1980-05-17 --parentesco madre --admin
 ```
 
 El comando pide la contraseña dos veces y no la muestra en pantalla. Conviene crear **dos** administradores, para que uno pueda recuperar el acceso del otro.
 
 ## 2. Alta de un familiar
 
-Mientras no existan las invitaciones, cada cuenta se crea con el mismo comando, sin `--admin`:
+Con la invitación, el familiar crea su propia cuenta y elige su contraseña. Desde `/docs`, con la sesión de un administrador:
+
+1. **POST /integrantes** registra al integrante: `nombre`, `nacimiento`, `parentesco` y, si quieres, `run`. Un menor de 18 años necesita `responsable_id`, que es la cuenta adulta que lo gestionará (búscala en **GET /cuentas**).
+2. **POST /integrantes/{integrante_id}/invitacion** genera un código que sirve una vez y vence en 48 horas. Entrégalo en persona o por llamada.
+3. El familiar ejecuta **POST /invitaciones/usar** con el código, el usuario y la contraseña que elija. Queda con sesión abierta en ese dispositivo.
+
+Generar una invitación nueva anula la anterior. Un integrante que no usa la app, como un abuelo sin celular, no necesita invitación: queda como integrante gestionado y se le asignan cuidadores con **PUT /integrantes/{integrante_id}/permisos/{cuenta_id}**.
+
+Si no puedes usar `/docs`, crea la cuenta con el comando, sin `--admin`, y entrega en persona una contraseña provisoria:
 
 ```bash
-docker compose exec api python -m app.cli crear-cuenta --usuario jorge.perez --nombre "Jorge Pérez" --nacimiento 1950-09-03
+docker compose exec api python -m app.cli crear-cuenta --usuario jorge.perez --nombre "Jorge Pérez" --nacimiento 1950-09-03 --parentesco abuelo
 ```
-
-Escribe tú una contraseña provisoria y entrégasela en persona. El familiar podrá cambiarla con un código de recuperación (paso 5).
 
 ## 3. Probar el ingreso
 
@@ -81,4 +87,4 @@ La cuenta no puede ingresar y se cierran sus sesiones en todos los dispositivos.
 docker compose exec api python -m app.cli reactivar-cuenta --usuario jorge.perez
 ```
 
-Archivar o eliminar a un integrante es una operación distinta, de la gestión de la familia.
+Archivar a un integrante (**POST /integrantes/{integrante_id}/archivar**) conserva su historial. La eliminación definitiva tiene dos pasos: **POST /integrantes/{integrante_id}/eliminacion** entrega un código de 10 minutos y **.../eliminacion/confirmar** borra al integrante, su cuenta y su información. Los respaldos anteriores la conservan hasta su vencimiento.

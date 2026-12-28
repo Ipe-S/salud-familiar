@@ -104,7 +104,7 @@ def test_cuenta_desactivada_no_ingresa_y_pierde_sesiones(client, crear_cuenta, d
 def test_comando_crear_cuenta(db, monkeypatch, capsys, migrada):
     monkeypatch.setattr("sys.stdin", io.StringIO(CONTRASENA + "\n"))
     assert cli.main(["crear-cuenta", "--usuario", "admin.prueba", "--nombre", "Admin Ficticio",
-                     "--nacimiento", "1975-01-02", "--admin"]) == 0
+                     "--nacimiento", "1975-01-02", "--parentesco", "madre", "--admin"]) == 0
     assert "creada" in capsys.readouterr().out
     cuenta = servicio.find_account(db, "admin.prueba")
     assert isinstance(cuenta, Account) and cuenta.is_admin

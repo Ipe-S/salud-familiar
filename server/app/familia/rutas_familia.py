@@ -1,0 +1,97 @@
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.cuentas import servicio as cuentas
+from app.cuentas.dependencias import SesionActual, sesion_actual
+from app.cuentas.esquemas import Sesion
+from app.cuentas.rutas import _sesion
+from app.deps import get_db
+from app.familia import esquemas as e
+from app.familia import invitaciones, permisos
+from app.familia.dependencias import Admin, Basico
+from app.familia.autorizacion import puede_administrar_permisos
+from app.familia.rutas_integrantes import ERRORES, error
+from app.models import Account, Member
+
+router = APIRouter(tags=["familia"])
+DB = Annotated[Session, Depends(get_db)]
+Actual = Annotated[SesionActual, Depends(sesion_actual)]
+
+
+@router.get("/cuentas", summary="Cuentas de la familia, para elegir a quién dar permisos")
+def cuentas_familia(_: Actual, db: DB) -> list[e.CuentaFamilia]:
+    filas = db.execute(
+        select(Account, Member).join(Member, Member.id == Account.member_id)
+        .where(Account.status == "activa").order_by(Member.name)
+    ).tuples()
+    return [e.CuentaFamilia(id=a.id, usuario=a.username, nombre=m.name) for a, m in filas]
+
+
+@router.get("/integrantes/{integrante_id}/permisos", summary="Quién puede ver o gestionar al integrante")
+def ver_permisos(a: Basico, db: DB) -> list[e.Permiso]:
+    if not puede_administrar_permisos(a.ctx):
+        raise error(permisos.Prohibido())
+    return [e.Permiso(cuenta_id=c.id, usuario=c.username, nombre=t.name, nivel=g.level)
+            for g, c, t in permisos.permisos(db, a.member)]
+
+
+@router.put("/integrantes/{integrante_id}/permisos/{cuenta_id}", status_code=204, summary="Dar o cambiar un permiso")
+def otorgar(cuenta_id: uuid.UUID, datos: e.PermisoNuevo, a: Basico, db: DB) -> None:
+    try:
+        permisos.otorgar(db, a.member, a.ctx, cuenta_id, datos.nivel)
+    except ERRORES as exc:
+        raise error(exc) from None
+
+
+@router.delete("/integrantes/{integrante_id}/permisos/{cuenta_id}", status_code=204, summary="Quitar un permiso")
+def revocar(cuenta_id: uuid.UUID, a: Basico, db: DB) -> None:
+    try:
+        permisos.revocar(db, a.member, a.ctx, cuenta_id)
+    except ERRORES as exc:
+        raise error(exc) from None
+
+
+@router.post("/integrantes/{integrante_id}/invitacion", summary="Invitar al integrante a crear su cuenta (administrador)")
+def invitar(a: Admin, db: DB) -> e.Codigo:
+    try:
+        codigo, vence = invitaciones.invitar(db, a.member, a.account)
+    except ERRORES as exc:
+        raise error(exc) from None
+    return e.Codigo(codigo=codigo, vence=vence)
+
+
+@router.post("/invitaciones/usar", summary="Crear la cuenta con un código de invitación")
+def usar_invitacion(datos: e.InvitacionUso, db: DB) -> Sesion:
+    try:
+        tokens = invitaciones.aceptar(db, datos.codigo, datos.usuario, datos.contrasena, datos.dispositivo)
+    except invitaciones.InvitacionInvalida:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "El código de invitación no es válido o ya venció.") from None
+    except cuentas.UsuarioExiste as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    except cuentas.ContrasenaInvalida as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from None
+    return _sesion(tokens)
+
+
+MENSAJES = {permisos.AVISO_MAYORIA: "{nombre} cumplió 18 años. Revisen juntos quién puede ver y gestionar su información."}
+
+
+@router.get("/avisos", summary="Avisos de la cuenta")
+def avisos(sesion: Actual, db: DB) -> list[e.Aviso]:
+    return [
+        e.Aviso(id=n.id, tipo=n.kind, integrante_id=n.member_id, leido=n.read_at is not None, creado=n.created_at,
+                mensaje=MENSAJES.get(n.kind, "").format(nombre=m.name if m else ""))
+        for n, m in permisos.avisos(db, sesion.account)
+    ]
+
+
+@router.post("/avisos/{aviso_id}/leido", status_code=204, summary="Marcar un aviso como leído")
+def marcar_leido(aviso_id: uuid.UUID, sesion: Actual, db: DB) -> None:
+    try:
+        permisos.marcar_leido(db, sesion.account, aviso_id)
+    except ERRORES as exc:
+        raise error(exc) from None

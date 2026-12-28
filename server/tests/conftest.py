@@ -63,10 +63,10 @@ def client(db) -> TestClient:
 
 @pytest.fixture
 def crear_cuenta(db):
-    def crear(usuario: str = "ana.prueba", admin: bool = False, contrasena: str = CONTRASENA):
+    def crear(usuario: str = "ana.prueba", admin: bool = False, contrasena: str = CONTRASENA, nacimiento: date = date(1980, 5, 17)):
         return servicio.create_account(
             db, username=usuario, password=contrasena, name=f"Integrante ficticio {usuario}",
-            birth_date=date(1980, 5, 17), is_admin=admin,
+            birth_date=nacimiento, relationship="titular", is_admin=admin,
         )
 
     return crear
@@ -78,3 +78,29 @@ def ingresar(client: TestClient, usuario: str = "ana.prueba", contrasena: str = 
 
 def auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+def token(client: TestClient, usuario: str) -> dict[str, str]:
+    r = ingresar(client, usuario=usuario)
+    assert r.status_code == 200, r.text
+    return auth(r.json()["token_acceso"])
+
+
+def registrar(client: TestClient, admin: dict, **datos):
+    datos = {"nombre": "Abuela Ficticia", "nacimiento": "1945-02-10", "parentesco": "abuela", **datos}
+    return client.post("/integrantes", json=datos, headers=admin)
+
+
+@pytest.fixture
+def familia(client, crear_cuenta):
+    """Admin, una hija y un primo con cuenta; la abuela es integrante gestionada sin cuenta."""
+    cuentas = {u: crear_cuenta(u, admin=(u == "admin.prueba")) for u in ("admin.prueba", "hija.prueba", "primo.prueba")}
+    tokens = {u: token(client, u) for u in cuentas}
+    abuela = registrar(client, tokens["admin.prueba"]).json()["id"]
+    return {"cuentas": cuentas, "t": tokens, "abuela": abuela}
+
+
+def dar_permiso(client, familia, integrante_id, usuario, nivel, como="admin.prueba"):
+    cuenta_id = familia["cuentas"][usuario].id
+    return client.put(f"/integrantes/{integrante_id}/permisos/{cuenta_id}", json={"nivel": nivel},
+                      headers=familia["t"][como])

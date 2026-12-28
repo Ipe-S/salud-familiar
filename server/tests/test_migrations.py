@@ -21,6 +21,13 @@ TABLAS = {
     "access_token",
     "refresh_token",
     "recovery_code",
+    "health_coverage",
+    "supplementary_insurance",
+    "health_center",
+    "member_health_center",
+    "invitation",
+    "deletion_request",
+    "notice",
 }
 
 
