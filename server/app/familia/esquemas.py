@@ -81,13 +81,15 @@ class Centro(CentroNuevo):
 
 
 class Ficha(IntegranteBasico):
-    nacimiento: date
+    """Con acceso «basico» (administrador sin permiso clínico) los datos de salud vienen vacíos."""
+
+    nacimiento: date | None
     run: str | None
-    zona_horaria: str
-    tiene_cuenta: bool
+    zona_horaria: str | None
+    tiene_cuenta: bool | None
     prevision: Prevision | None
-    seguros: list[Seguro]
-    centros: list[Centro]
+    seguros: list[Seguro] | None
+    centros: list[Centro] | None
 
 
 class PermisoNuevo(BaseModel):
@@ -146,5 +148,5 @@ class EventoHistorial(BaseModel):
     accion: Literal["crear", "modificar", "eliminar", "abrir"]
     recurso: str
     recurso_id: str | None
-    antes: dict | None
-    despues: dict | None
+    antes: dict[str, str | None] | None
+    despues: dict[str, str | None] | None

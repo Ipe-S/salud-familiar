@@ -1,0 +1,2929 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Salud Familiar",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/sesiones": {
+      "post": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Ingresar desde un dispositivo",
+        "operationId": "ingresar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ingreso"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sesiones/renovar": {
+      "post": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Renovar la sesión del dispositivo",
+        "operationId": "renovar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Renovacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sesiones/actual": {
+      "delete": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Cerrar sesión en este dispositivo",
+        "operationId": "salir",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/cuentas/yo": {
+      "get": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Datos de la cuenta actual",
+        "operationId": "cuenta_actual",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuentaActual"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/dispositivos": {
+      "get": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Dispositivos con sesión abierta",
+        "operationId": "dispositivos",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Dispositivo"
+                  },
+                  "type": "array",
+                  "title": "Response Dispositivos"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/dispositivos/{dispositivo_id}": {
+      "delete": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Cerrar la sesión de un dispositivo",
+        "operationId": "revocar_dispositivo",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dispositivo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dispositivo Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recuperaciones": {
+      "post": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Generar un código de recuperación para otra cuenta (administrador)",
+        "operationId": "generar_recuperacion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRecuperacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodigoRecuperacion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/recuperaciones/usar": {
+      "post": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Definir una contraseña nueva con un código",
+        "operationId": "usar_recuperacion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsoRecuperacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes": {
+      "get": {
+        "tags": [
+          "integrantes"
+        ],
+        "summary": "Integrantes visibles para la cuenta",
+        "operationId": "listar",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IntegranteBasico"
+                  },
+                  "type": "array",
+                  "title": "Response Listar"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "integrantes"
+        ],
+        "summary": "Registrar un integrante (administrador)",
+        "operationId": "registrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegranteNuevo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegranteBasico"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/integrantes/{integrante_id}": {
+      "get": {
+        "tags": [
+          "integrantes"
+        ],
+        "summary": "Ficha del integrante",
+        "operationId": "ficha",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ficha"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "integrantes"
+        ],
+        "summary": "Modificar datos del integrante",
+        "operationId": "modificar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegranteCambios"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegranteBasico"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/archivar": {
+      "post": {
+        "tags": [
+          "integrantes"
+        ],
+        "summary": "Archivar (administrador)",
+        "operationId": "archivar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/reactivar": {
+      "post": {
+        "tags": [
+          "integrantes"
+        ],
+        "summary": "Quitar de archivados (administrador)",
+        "operationId": "reactivar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/eliminacion": {
+      "post": {
+        "tags": [
+          "integrantes"
+        ],
+        "summary": "Paso 1 de la eliminación definitiva (administrador)",
+        "operationId": "solicitar_eliminacion",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Eliminacion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/eliminacion/confirmar": {
+      "post": {
+        "tags": [
+          "integrantes"
+        ],
+        "summary": "Paso 2: confirmar la eliminación (administrador)",
+        "operationId": "confirmar_eliminacion",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirmacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resultado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/prevision": {
+      "get": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Previsión vigente primero, luego el historial",
+        "operationId": "ver_prevision",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Prevision"
+                  },
+                  "title": "Response Ver Prevision"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Registrar un cambio de previsión",
+        "operationId": "cambiar_prevision",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrevisionNueva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prevision"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/seguros": {
+      "get": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Seguros complementarios",
+        "operationId": "ver_seguros",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Seguro"
+                  },
+                  "title": "Response Ver Seguros"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Agregar un seguro complementario",
+        "operationId": "agregar_seguro",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeguroNuevo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Seguro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/seguros/{seguro_id}": {
+      "delete": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Quitar un seguro",
+        "operationId": "quitar_seguro",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "seguro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Seguro Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/centros": {
+      "get": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Centros de salud del integrante",
+        "operationId": "ver_centros",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Centro"
+                  },
+                  "title": "Response Ver Centros"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/centros/{centro_id}": {
+      "put": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Asociar un centro",
+        "operationId": "asociar_centro",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "centro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Centro Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Quitar un centro",
+        "operationId": "desasociar_centro",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "centro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Centro Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/centros": {
+      "get": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Centros de salud de la familia",
+        "operationId": "listar_centros",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Centro"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Centros"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Agregar un centro de salud",
+        "operationId": "crear_centro",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CentroNuevo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Centro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/centros/{centro_id}": {
+      "patch": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Modificar un centro (se refleja en todos sus integrantes)",
+        "operationId": "modificar_centro",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "centro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Centro Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CentroCambios"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Centro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cuentas": {
+      "get": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Cuentas de la familia, para elegir a quién dar permisos",
+        "operationId": "cuentas_familia",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CuentaFamilia"
+                  },
+                  "type": "array",
+                  "title": "Response Cuentas Familia"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/integrantes/{integrante_id}/permisos": {
+      "get": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Quién puede ver o gestionar al integrante",
+        "operationId": "ver_permisos",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Permiso"
+                  },
+                  "title": "Response Ver Permisos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/permisos/{cuenta_id}": {
+      "put": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Dar o cambiar un permiso",
+        "operationId": "otorgar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cuenta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Cuenta Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermisoNuevo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Quitar un permiso",
+        "operationId": "revocar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cuenta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Cuenta Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/invitacion": {
+      "post": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Invitar al integrante a crear su cuenta (administrador)",
+        "operationId": "invitar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Codigo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invitaciones/usar": {
+      "post": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Crear la cuenta con un código de invitación",
+        "operationId": "usar_invitacion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitacionUso"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/avisos": {
+      "get": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Avisos de la cuenta",
+        "operationId": "avisos",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Aviso"
+                  },
+                  "type": "array",
+                  "title": "Response Avisos"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/avisos/{aviso_id}/leido": {
+      "post": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Marcar un aviso como leído",
+        "operationId": "marcar_leido",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "aviso_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Aviso Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/historial": {
+      "get": {
+        "tags": [
+          "familia"
+        ],
+        "summary": "Quién cambió o abrió la información del integrante",
+        "operationId": "historial",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventoHistorial"
+                  },
+                  "title": "Response Historial"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Aviso": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "integrante_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integrante Id"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "leido": {
+            "type": "boolean",
+            "title": "Leido"
+          },
+          "creado": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "integrante_id",
+          "mensaje",
+          "leido",
+          "creado"
+        ],
+        "title": "Aviso"
+      },
+      "Centro": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "cesfam",
+              "cecosf",
+              "posta",
+              "sapu_sar",
+              "cosam",
+              "hospital",
+              "crs_cdt",
+              "clinica",
+              "centro_privado",
+              "laboratorio",
+              "farmacia"
+            ],
+            "title": "Tipo"
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "tipo",
+          "id"
+        ],
+        "title": "Centro"
+      },
+      "CentroCambios": {
+        "properties": {
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cesfam",
+                  "cecosf",
+                  "posta",
+                  "sapu_sar",
+                  "cosam",
+                  "hospital",
+                  "crs_cdt",
+                  "clinica",
+                  "centro_privado",
+                  "laboratorio",
+                  "farmacia"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          }
+        },
+        "type": "object",
+        "title": "CentroCambios"
+      },
+      "CentroNuevo": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "cesfam",
+              "cecosf",
+              "posta",
+              "sapu_sar",
+              "cosam",
+              "hospital",
+              "crs_cdt",
+              "clinica",
+              "centro_privado",
+              "laboratorio",
+              "farmacia"
+            ],
+            "title": "Tipo"
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "tipo"
+        ],
+        "title": "CentroNuevo"
+      },
+      "Codigo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "vence": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Vence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "vence"
+        ],
+        "title": "Codigo"
+      },
+      "CodigoRecuperacion": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "vence": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Vence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "vence"
+        ],
+        "title": "CodigoRecuperacion"
+      },
+      "Confirmacion": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Codigo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo"
+        ],
+        "title": "Confirmacion"
+      },
+      "CuentaActual": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "usuario": {
+            "type": "string",
+            "title": "Usuario"
+          },
+          "administrador": {
+            "type": "boolean",
+            "title": "Administrador"
+          },
+          "integrante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Integrante Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "usuario",
+          "administrador",
+          "integrante_id"
+        ],
+        "title": "CuentaActual"
+      },
+      "CuentaFamilia": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "usuario": {
+            "type": "string",
+            "title": "Usuario"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "usuario",
+          "nombre"
+        ],
+        "title": "CuentaFamilia"
+      },
+      "Dispositivo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "ultimo_uso": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Uso"
+          },
+          "creado": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creado"
+          },
+          "actual": {
+            "type": "boolean",
+            "title": "Actual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "ultimo_uso",
+          "creado",
+          "actual"
+        ],
+        "title": "Dispositivo"
+      },
+      "Eliminacion": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "vence": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Vence"
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "vence",
+          "aviso"
+        ],
+        "title": "Eliminacion"
+      },
+      "EventoHistorial": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha"
+          },
+          "usuario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usuario",
+            "description": "Cuenta que hizo el cambio o abrió la información. Vacío si fue un comando del servidor."
+          },
+          "accion": {
+            "type": "string",
+            "enum": [
+              "crear",
+              "modificar",
+              "eliminar",
+              "abrir"
+            ],
+            "title": "Accion"
+          },
+          "recurso": {
+            "type": "string",
+            "title": "Recurso"
+          },
+          "recurso_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recurso Id"
+          },
+          "antes": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Antes"
+          },
+          "despues": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Despues"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "usuario",
+          "accion",
+          "recurso",
+          "recurso_id",
+          "antes",
+          "despues"
+        ],
+        "title": "EventoHistorial"
+      },
+      "Ficha": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "parentesco": {
+            "type": "string",
+            "title": "Parentesco"
+          },
+          "acceso": {
+            "type": "string",
+            "enum": [
+              "basico",
+              "ver",
+              "gestionar"
+            ],
+            "title": "Acceso"
+          },
+          "archivado": {
+            "type": "boolean",
+            "title": "Archivado"
+          },
+          "nacimiento": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nacimiento"
+          },
+          "run": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run"
+          },
+          "zona_horaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Horaria"
+          },
+          "tiene_cuenta": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiene Cuenta"
+          },
+          "prevision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Prevision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seguros": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Seguro"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seguros"
+          },
+          "centros": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Centro"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "parentesco",
+          "acceso",
+          "archivado",
+          "nacimiento",
+          "run",
+          "zona_horaria",
+          "tiene_cuenta",
+          "prevision",
+          "seguros",
+          "centros"
+        ],
+        "title": "Ficha",
+        "description": "Con acceso «basico» (administrador sin permiso clínico) los datos de salud vienen vacíos."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Ingreso": {
+        "properties": {
+          "usuario": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Usuario"
+          },
+          "contrasena": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Contrasena"
+          },
+          "dispositivo": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Dispositivo",
+            "description": "Nombre del teléfono, por ejemplo «Teléfono de Ana»."
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuario",
+          "contrasena",
+          "dispositivo"
+        ],
+        "title": "Ingreso"
+      },
+      "IntegranteBasico": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "parentesco": {
+            "type": "string",
+            "title": "Parentesco"
+          },
+          "acceso": {
+            "type": "string",
+            "enum": [
+              "basico",
+              "ver",
+              "gestionar"
+            ],
+            "title": "Acceso"
+          },
+          "archivado": {
+            "type": "boolean",
+            "title": "Archivado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "parentesco",
+          "acceso",
+          "archivado"
+        ],
+        "title": "IntegranteBasico"
+      },
+      "IntegranteCambios": {
+        "properties": {
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "parentesco": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentesco"
+          },
+          "nacimiento": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nacimiento"
+          },
+          "run": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 14
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run"
+          },
+          "zona_horaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Horaria"
+          }
+        },
+        "type": "object",
+        "title": "IntegranteCambios"
+      },
+      "IntegranteNuevo": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "nacimiento": {
+            "type": "string",
+            "format": "date",
+            "title": "Nacimiento"
+          },
+          "parentesco": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Parentesco",
+            "description": "Por ejemplo: madre, hijo, abuela."
+          },
+          "run": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 14
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run",
+            "description": "Opcional. Ejemplo: 12.345.678-5"
+          },
+          "zona_horaria": {
+            "type": "string",
+            "title": "Zona Horaria",
+            "description": "Una de: America/Santiago, America/Punta_Arenas, America/Coyhaique, Pacific/Easter",
+            "default": "America/Santiago"
+          },
+          "responsable_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Id",
+            "description": "Cuenta adulta que gestionará al integrante. Obligatoria para menores de 18."
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "nacimiento",
+          "parentesco"
+        ],
+        "title": "IntegranteNuevo"
+      },
+      "InvitacionUso": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Codigo"
+          },
+          "usuario": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Usuario"
+          },
+          "contrasena": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Contrasena"
+          },
+          "dispositivo": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Dispositivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "usuario",
+          "contrasena",
+          "dispositivo"
+        ],
+        "title": "InvitacionUso"
+      },
+      "Permiso": {
+        "properties": {
+          "cuenta_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cuenta Id"
+          },
+          "usuario": {
+            "type": "string",
+            "title": "Usuario"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "ver",
+              "gestionar"
+            ],
+            "title": "Nivel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cuenta_id",
+          "usuario",
+          "nombre",
+          "nivel"
+        ],
+        "title": "Permiso"
+      },
+      "PermisoNuevo": {
+        "properties": {
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "ver",
+              "gestionar"
+            ],
+            "title": "Nivel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nivel"
+        ],
+        "title": "PermisoNuevo"
+      },
+      "Prevision": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "fonasa",
+              "isapre",
+              "ffaa",
+              "particular",
+              "otra"
+            ],
+            "title": "Tipo"
+          },
+          "tramo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tramo",
+            "description": "Solo Fonasa."
+          },
+          "isapre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isapre",
+            "description": "Solo Isapre."
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "detalle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalle",
+            "description": "Por ejemplo Capredena o Dipreca."
+          },
+          "desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Desde"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "desde",
+          "id"
+        ],
+        "title": "Prevision"
+      },
+      "PrevisionNueva": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "fonasa",
+              "isapre",
+              "ffaa",
+              "particular",
+              "otra"
+            ],
+            "title": "Tipo"
+          },
+          "tramo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tramo",
+            "description": "Solo Fonasa."
+          },
+          "isapre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isapre",
+            "description": "Solo Isapre."
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "detalle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalle",
+            "description": "Por ejemplo Capredena o Dipreca."
+          },
+          "desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Desde"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "desde"
+        ],
+        "title": "PrevisionNueva"
+      },
+      "Renovacion": {
+        "properties": {
+          "token_renovacion": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Token Renovacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token_renovacion"
+        ],
+        "title": "Renovacion"
+      },
+      "Resultado": {
+        "properties": {
+          "aviso": {
+            "type": "string",
+            "title": "Aviso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "aviso"
+        ],
+        "title": "Resultado"
+      },
+      "Seguro": {
+        "properties": {
+          "aseguradora": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Aseguradora"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "aseguradora",
+          "id"
+        ],
+        "title": "Seguro"
+      },
+      "SeguroNuevo": {
+        "properties": {
+          "aseguradora": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Aseguradora"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "aseguradora"
+        ],
+        "title": "SeguroNuevo"
+      },
+      "Sesion": {
+        "properties": {
+          "token_acceso": {
+            "type": "string",
+            "title": "Token Acceso"
+          },
+          "token_renovacion": {
+            "type": "string",
+            "title": "Token Renovacion"
+          },
+          "expira_en": {
+            "type": "integer",
+            "title": "Expira En",
+            "description": "Segundos de vigencia del token de acceso."
+          },
+          "dispositivo_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Dispositivo Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token_acceso",
+          "token_renovacion",
+          "expira_en",
+          "dispositivo_id"
+        ],
+        "title": "Sesion"
+      },
+      "SolicitudRecuperacion": {
+        "properties": {
+          "usuario": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Usuario"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuario"
+        ],
+        "title": "SolicitudRecuperacion"
+      },
+      "UsoRecuperacion": {
+        "properties": {
+          "usuario": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Usuario"
+          },
+          "codigo": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Codigo"
+          },
+          "contrasena_nueva": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Contrasena Nueva"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuario",
+          "codigo",
+          "contrasena_nueva"
+        ],
+        "title": "UsoRecuperacion"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

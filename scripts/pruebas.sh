@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ejecuta las pruebas en contenedores. Uso: scripts/pruebas.sh [servidor|android|todo]
+# Ejecuta las pruebas en contenedores. Uso: scripts/pruebas.sh [servidor|contrato|android|todo]
 set -uo pipefail
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,12 +23,27 @@ android() {
   MSYS_NO_PATHCONV=1 docker run --rm \
     -v "$(ruta_docker "$raiz/android"):/proyecto" \
     -v salud-familiar-gradle:/root/.gradle \
+    -v salud-familiar-m2:/root/.m2 \
     salud-familiar-android-build sh ./gradlew --no-daemon -q testDebugUnitTest assembleDebug
+}
+
+contrato() {
+  echo "== Contrato OpenAPI de la app"
+  local actual
+  actual="$(mktemp)"
+  "$raiz/scripts/exportar-openapi.sh" "$actual" >/dev/null 2>&1 || { rm -f "$actual"; return 1; }
+  if ! diff -q "$actual" "$raiz/android/api/openapi.json" >/dev/null; then
+    echo "android/api/openapi.json no coincide con el servidor. Ejecuta scripts/exportar-openapi.sh" >&2
+    rm -f "$actual"
+    return 1
+  fi
+  rm -f "$actual"
 }
 
 case "${1:-todo}" in
   servidor) servidor ;;
   android) android ;;
-  todo) servidor && android ;;
-  *) echo "Uso: $0 [servidor|android|todo]" >&2; exit 2 ;;
+  contrato) contrato ;;
+  todo) servidor && contrato && android ;;
+  *) echo "Uso: $0 [servidor|contrato|android|todo]" >&2; exit 2 ;;
 esac

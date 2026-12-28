@@ -37,7 +37,7 @@ def test_api_rechaza_run_invalido_y_repetido(client, familia):
 def test_integrante_sin_cuenta_y_cuidadores(client, familia):
     admin, hija, abuela = familia["t"]["admin.prueba"], familia["t"]["hija.prueba"], familia["abuela"]
     ficha = client.get(f"/integrantes/{abuela}", headers=admin).json()
-    assert ficha == {"id": abuela, "nombre": "Abuela Ficticia", "parentesco": "abuela", "acceso": "basico", "archivado": False}
+    assert {k: v for k, v in ficha.items() if v is not None} == {"id": abuela, "nombre": "Abuela Ficticia", "parentesco": "abuela", "acceso": "basico", "archivado": False}
 
     assert client.get(f"/integrantes/{abuela}", headers=hija).status_code == 404
     assert dar_permiso(client, familia, abuela, "hija.prueba", "gestionar").status_code == 204

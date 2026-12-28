@@ -69,10 +69,11 @@ def registrar(datos: e.IntegranteNuevo, sesion: Annotated[SesionActual, Depends(
 
 
 @router.get("/{integrante_id}", summary="Ficha del integrante")
-def ficha(a: Basico, db: DB) -> e.Ficha | e.IntegranteBasico:
+def ficha(a: Basico, db: DB) -> e.Ficha:
     m, ctx = a.member, a.ctx
     if _acceso(ctx) == "basico":
-        return basico(m, ctx)
+        vacios = dict.fromkeys(("nacimiento", "run", "zona_horaria", "tiene_cuenta", "prevision", "seguros", "centros"))
+        return e.Ficha(**basico(m, ctx).model_dump(), **vacios)
     registrar_acceso(db, a.account.id, m.id, "ficha")
     historial = servicio.historial_prevision(db, m)
     return e.Ficha(

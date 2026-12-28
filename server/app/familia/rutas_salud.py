@@ -13,7 +13,7 @@ from app.familia.dependencias import Gestionar, Ver
 from app.familia.rutas_integrantes import ERRORES, centro, error, prevision, seguro
 from app.models import HealthCenter
 
-router = APIRouter(tags=["previsión y centros"])
+router = APIRouter(tags=["salud"])
 DB = Annotated[Session, Depends(get_db)]
 Sesion = Annotated[SesionActual, Depends(sesion_actual)]
 

@@ -13,7 +13,7 @@ from app.registro import configurar_registro
 configurar_registro()
 log = logging.getLogger("app")
 
-app = FastAPI(title="Salud Familiar", version="0.1.0")
+app = FastAPI(title="Salud Familiar", version="0.1.0", generate_unique_id_function=lambda route: route.name)
 for router in (cuentas, integrantes, salud, familia):
     app.include_router(router)
 

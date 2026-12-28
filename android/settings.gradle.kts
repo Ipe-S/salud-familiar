@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "SaludFamiliar"
-include(":app")
+include(":app", ":api")

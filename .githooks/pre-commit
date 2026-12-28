@@ -7,6 +7,10 @@ cambios="$(git diff --cached --name-only)"
 
 "$raiz/scripts/pruebas.sh" servidor || { echo "Commit detenido: fallaron las pruebas del servidor." >&2; exit 1; }
 
+if grep -qE '^(server|android)/' <<<"$cambios"; then
+  "$raiz/scripts/pruebas.sh" contrato || { echo "Commit detenido: el contrato OpenAPI de la app está desactualizado." >&2; exit 1; }
+fi
+
 if grep -q '^android/' <<<"$cambios"; then
   "$raiz/scripts/pruebas.sh" android || { echo "Commit detenido: fallaron las pruebas de Android." >&2; exit 1; }
 fi

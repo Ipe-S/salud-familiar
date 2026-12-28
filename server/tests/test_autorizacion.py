@@ -128,7 +128,7 @@ def test_titular_revoca_y_el_familiar_pierde_acceso(client, familia):
 def test_administrador_sin_acceso_clinico_a_adulto_con_cuenta(client, familia):
     admin, hija = familia["t"]["admin.prueba"], familia["cuentas"]["hija.prueba"]
     ficha = client.get(f"/integrantes/{hija.member_id}", headers=admin).json()
-    assert set(ficha) == {"id", "nombre", "parentesco", "acceso", "archivado"} and ficha["acceso"] == "basico"
+    assert {k for k, v in ficha.items() if v is not None} == {"id", "nombre", "parentesco", "acceso", "archivado"} and ficha["acceso"] == "basico"
     assert client.get(f"/integrantes/{hija.member_id}/prevision", headers=admin).status_code == 404
     assert dar_permiso(client, familia, hija.member_id, "admin.prueba", "ver").status_code == 403
     assert client.get(f"/integrantes/{hija.member_id}/permisos", headers=admin).status_code == 403

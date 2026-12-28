@@ -2,19 +2,21 @@
 
 Kotlin y Jetpack Compose. `minSdk` 26 (Android 8.0), `targetSdk` 35.
 
-## Compilar con Android Studio
+| Módulo | Contenido |
+| --- | --- |
+| `api/` | Cliente generado desde `api/openapi.json` (Retrofit y kotlinx.serialization) |
+| `app/` | Aplicación: sesión, bloqueo y pantallas |
 
-Abre la carpeta `android/` y ejecuta la configuración `app`.
+El contrato `api/openapi.json` se exporta del servidor con `scripts/exportar-openapi.sh`. `scripts/pruebas.sh contrato` falla si quedó desactualizado.
 
-## Compilar sin Android Studio (Docker)
-
-La imagen `docker/Dockerfile` trae JDK 17 y el SDK de Android. Desde la raíz del repositorio, en PowerShell:
+## Compilar y probar sin Android Studio
 
 ```powershell
 docker build -t salud-familiar-android-build android/docker
-docker run --rm -v "${PWD}/android:/proyecto" -v salud-familiar-gradle:/root/.gradle salud-familiar-android-build sh ./gradlew --no-daemon clean assembleDebug testDebugUnitTest
+docker run --rm -v "${PWD}/android:/proyecto" -v salud-familiar-gradle:/root/.gradle -v salud-familiar-m2:/root/.m2 `
+  salud-familiar-android-build sh ./gradlew --no-daemon testDebugUnitTest assembleDebug
 ```
 
-El APK queda en `app/build/outputs/apk/debug/app-debug.apk`. El volumen `salud-familiar-gradle` guarda las dependencias descargadas entre compilaciones.
+Las pruebas de pantallas usan Robolectric, que descarga el sistema Android la primera vez; el volumen `salud-familiar-m2` lo conserva.
 
-El identificador del paquete es `cl.familia.salud`. Revisarlo antes de registrar la app y firmar el primer APK, porque después no se puede cambiar.
+Dirección del servidor, firma y pruebas en teléfono: ver `../docs/android.md`.
