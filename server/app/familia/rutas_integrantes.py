@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cuentas.dependencias import SesionActual, administrador, sesion_actual
+from app.auditoria import registrar_acceso
 from app.deps import get_db
 from app.familia import esquemas as e
 from app.familia import permisos, servicio
@@ -72,6 +73,7 @@ def ficha(a: Basico, db: DB) -> e.Ficha | e.IntegranteBasico:
     m, ctx = a.member, a.ctx
     if _acceso(ctx) == "basico":
         return basico(m, ctx)
+    registrar_acceso(db, a.account.id, m.id, "ficha")
     historial = servicio.historial_prevision(db, m)
     return e.Ficha(
         **basico(m, ctx).model_dump(), nacimiento=m.birth_date, run=m.run, zona_horaria=m.timezone,

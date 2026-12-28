@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.cuentas.dependencias import SesionActual, sesion_actual
+from app.auditoria import registrar_acceso
 from app.deps import get_db
 from app.familia import esquemas as e
 from app.familia import servicio
@@ -19,6 +20,7 @@ Sesion = Annotated[SesionActual, Depends(sesion_actual)]
 
 @router.get("/integrantes/{integrante_id}/prevision", summary="Previsión vigente primero, luego el historial")
 def ver_prevision(a: Ver, db: DB) -> list[e.Prevision]:
+    registrar_acceso(db, a.account.id, a.member.id, "prevision")
     return [prevision(c) for c in servicio.historial_prevision(db, a.member)]
 
 
@@ -34,6 +36,7 @@ def cambiar_prevision(datos: e.PrevisionNueva, a: Gestionar, db: DB) -> e.Previs
 
 @router.get("/integrantes/{integrante_id}/seguros", summary="Seguros complementarios")
 def ver_seguros(a: Ver, db: DB) -> list[e.Seguro]:
+    registrar_acceso(db, a.account.id, a.member.id, "seguros")
     return [seguro(s) for s in servicio.seguros(db, a.member)]
 
 
@@ -53,6 +56,7 @@ def quitar_seguro(seguro_id: uuid.UUID, a: Gestionar, db: DB) -> None:
 
 @router.get("/integrantes/{integrante_id}/centros", summary="Centros de salud del integrante")
 def ver_centros(a: Ver, db: DB) -> list[e.Centro]:
+    registrar_acceso(db, a.account.id, a.member.id, "centros")
     return [centro(c) for c in servicio.centros_de(db, a.member)]
 
 

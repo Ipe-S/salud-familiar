@@ -75,10 +75,11 @@ def otorgar(db: Session, member: Member, ctx: Contexto, cuenta_id: uuid.UUID, ni
         raise Conflicto("El titular ya tiene acceso a su propia información.")
     if nivel == "ver" and _quedaria_sin_responsable(db, member, cuenta_id):
         raise Conflicto(SIN_RESPONSABLE)
-    db.execute(
-        insert(AccessGrant).values(id=uuid.uuid4(), account_id=cuenta_id, member_id=member.id, level=nivel)
-        .on_conflict_do_update(index_elements=["account_id", "member_id"], set_={"level": nivel})
-    )
+    grant = db.scalar(select(AccessGrant).where(AccessGrant.member_id == member.id, AccessGrant.account_id == cuenta_id))
+    if grant is None:
+        db.add(AccessGrant(account_id=cuenta_id, member_id=member.id, level=nivel))
+    else:
+        grant.level = nivel
     db.commit()
 
 

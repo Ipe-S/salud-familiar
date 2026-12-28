@@ -32,6 +32,7 @@ def db(migrada):
     with Session(get_engine()) as session:
         yield session
     with get_engine().begin() as connection:
+        connection.execute(text("SET LOCAL session_replication_role = replica"))  # el historial bloquea TRUNCATE
         tablas = connection.execute(
             text("SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version'")
         ).scalars()

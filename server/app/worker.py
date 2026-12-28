@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.cuentas import servicio
 from app.familia import permisos
 from app.db import get_engine, ping
+from app.registro import configurar_registro
 
 log = logging.getLogger("worker")
 INTERVAL_SECONDS = 30
@@ -15,6 +16,7 @@ CLEANUP_EVERY = 120
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    configurar_registro()
     stopping = False
 
     def stop(*_):

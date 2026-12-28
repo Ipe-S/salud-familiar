@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.auditoria import asignar_actor
 from app.cuentas import servicio
 from app.deps import get_db
 from app.models import Account, Device
@@ -31,6 +32,7 @@ def sesion_actual(
         account, device = servicio.authenticate(db, credenciales.credentials)
     except servicio.SesionInvalida:
         raise NO_AUTENTICADO from None
+    asignar_actor(db, account.id)
     return SesionActual(account, device)
 
 

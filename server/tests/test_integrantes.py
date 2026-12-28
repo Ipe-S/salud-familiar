@@ -126,3 +126,16 @@ def test_administrador_no_se_elimina_a_si_mismo(client, familia):
     admin = familia["cuentas"]["admin.prueba"]
     r = client.post(f"/integrantes/{admin.member_id}/eliminacion", headers=familia["t"]["admin.prueba"])
     assert r.status_code == 409
+
+
+def test_la_base_rechaza_fonasa_sin_tramo(db, familia):
+    from datetime import date
+
+    from sqlalchemy.exc import IntegrityError
+
+    from app.models import HealthCoverage
+
+    db.add(HealthCoverage(member_id=familia["abuela"], kind="fonasa", fonasa_tier=None, start_date=date(2026, 1, 1)))
+    with pytest.raises(IntegrityError):
+        db.commit()
+    db.rollback()

@@ -16,7 +16,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 CHILE_TIMEZONES = ("America/Santiago", "America/Punta_Arenas", "America/Coyhaique", "Pacific/Easter")
@@ -97,7 +97,8 @@ class Device(Base):
 
 
 class AuditEvent(Base):
-    """Sin claves foráneas: el historial se conserva aunque se elimine la cuenta o el integrante."""
+    """Sin claves foráneas: el historial se conserva aunque se elimine la cuenta o el integrante.
+    Un trigger impide modificarlo o borrarlo (migración 0004)."""
 
     __tablename__ = "audit_event"
 
@@ -106,6 +107,9 @@ class AuditEvent(Base):
     member_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), index=True)
     action: Mapped[str] = mapped_column(Text)
     resource: Mapped[str] = mapped_column(Text)
+    resource_id: Mapped[str | None] = mapped_column(Text)
+    old_values: Mapped[dict | None] = mapped_column(JSONB)
+    new_values: Mapped[dict | None] = mapped_column(JSONB)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -155,7 +159,7 @@ class HealthCoverage(Base):
     __tablename__ = "health_coverage"
     __table_args__ = (
         CheckConstraint("kind IN ('fonasa', 'isapre', 'ffaa', 'particular', 'otra')", name="kind"),
-        CheckConstraint("kind <> 'fonasa' OR fonasa_tier IN ('A', 'B', 'C', 'D')", name="fonasa_tier"),
+        CheckConstraint("kind <> 'fonasa' OR (fonasa_tier IS NOT NULL AND fonasa_tier IN ('A', 'B', 'C', 'D'))", name="fonasa_tier"),
         CheckConstraint("kind <> 'isapre' OR isapre_name IS NOT NULL", name="isapre_name"),
     )
 

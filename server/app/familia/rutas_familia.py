@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,10 +12,10 @@ from app.cuentas.rutas import _sesion
 from app.deps import get_db
 from app.familia import esquemas as e
 from app.familia import invitaciones, permisos
-from app.familia.dependencias import Admin, Basico
+from app.familia.dependencias import Admin, Basico, Gestionar
 from app.familia.autorizacion import puede_administrar_permisos
 from app.familia.rutas_integrantes import ERRORES, error
-from app.models import Account, Member
+from app.models import Account, AuditEvent, Member
 
 router = APIRouter(tags=["familia"])
 DB = Annotated[Session, Depends(get_db)]
@@ -95,3 +95,15 @@ def marcar_leido(aviso_id: uuid.UUID, sesion: Actual, db: DB) -> None:
         permisos.marcar_leido(db, sesion.account, aviso_id)
     except ERRORES as exc:
         raise error(exc) from None
+
+
+@router.get("/integrantes/{integrante_id}/historial", summary="Quién cambió o abrió la información del integrante")
+def historial(a: Gestionar, db: DB, limite: Annotated[int, Query(ge=1, le=500)] = 100) -> list[e.EventoHistorial]:
+    filas = db.execute(
+        select(AuditEvent, Account.username).outerjoin(Account, Account.id == AuditEvent.account_id)
+        .where(AuditEvent.member_id == a.member.id)
+        .order_by(AuditEvent.occurred_at.desc(), AuditEvent.id.desc()).limit(limite)
+    ).tuples()
+    return [e.EventoHistorial(fecha=ev.occurred_at, usuario=u, accion=ev.action, recurso=ev.resource,
+                              recurso_id=ev.resource_id, antes=ev.old_values, despues=ev.new_values)
+            for ev, u in filas]

@@ -25,8 +25,8 @@
 
 ## 4. Historial
 
-- [ ] 4.1 Registrar cambios y accesos en la misma transacción que el dato; verificar que un error revierte ambos
-- [ ] 4.2 Filtrar datos personales de los registros técnicos; verificar con una prueba que busca RUN y nombres de medicamentos en la salida
+- [x] 4.1 Registrar cambios y accesos en la misma transacción que el dato; verificar que un error revierte ambos
+- [x] 4.2 Filtrar datos personales de los registros técnicos; verificar con una prueba que busca RUN y nombres de medicamentos en la salida
 
 ## 5. Aplicación Android base
 
