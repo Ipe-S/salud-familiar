@@ -1,0 +1,27 @@
+name: salud-familiar-test
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: salud
+      POSTGRES_USER: salud
+      POSTGRES_PASSWORD: solo-pruebas
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salud -d salud"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  tests:
+    build:
+      context: .
+      target: test
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: solo-pruebas
+    depends_on:
+      db:
+        condition: service_healthy

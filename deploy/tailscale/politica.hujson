@@ -1,0 +1,37 @@
+// Fragmento para la política del tailnet (https://login.tailscale.com/admin/acls/file).
+// Combinar con la política existente; no pegar encima.
+// Reemplazar los correos y la IP 100.x del servidor por los reales.
+{
+  "groups": {
+    "group:familia": ["familiar1@example.com", "familiar2@example.com"],
+    "group:admin-casa": ["admin@example.com"],
+  },
+
+  "hosts": {
+    "servidor-casa": "100.64.0.10",
+  },
+
+  "grants": [
+    // La familia solo llega a la API publicada por tailscale serve.
+    { "src": ["group:familia"], "dst": ["servidor-casa"], "ip": ["tcp:8443"] },
+
+    // Quien administra el servidor conserva su acceso completo.
+    { "src": ["group:admin-casa"], "dst": ["servidor-casa"], "ip": ["*"] },
+  ],
+
+  // Tailscale rechaza la política al guardarla si alguna de estas afirmaciones falla.
+  "tests": [
+    {
+      "src": "group:familia",
+      "proto": "tcp",
+      "accept": ["servidor-casa:8443"],
+      "deny": [
+        "servidor-casa:22",   // SSH
+        "servidor-casa:9090", // Cockpit
+        "servidor-casa:9000", // Portainer (HTTP)
+        "servidor-casa:9443", // Portainer (HTTPS)
+        "servidor-casa:8090", // API sin TLS
+      ],
+    },
+  ],
+}

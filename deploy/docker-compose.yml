@@ -1,0 +1,82 @@
+name: salud-familiar
+
+x-seguridad: &seguridad
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+x-servidor: &servidor
+  <<: *seguridad
+  build:
+    context: ../server
+    target: runtime
+  image: salud-familiar-server:${TAG:-local}
+  user: "10001:10001"
+  read_only: true
+  tmpfs:
+    - /tmp
+  environment:
+    DB_HOST: db
+    DB_NAME: salud
+    DB_USER: salud
+    DB_PASSWORD_FILE: /run/secrets/db_password
+    TZ: America/Santiago
+  secrets:
+    - db_password
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    <<: *seguridad
+    image: postgres:17
+    user: "999:999"
+    environment:
+      POSTGRES_DB: salud
+      POSTGRES_USER: salud
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - ${PG_DATA:-pgdata}:/var/lib/postgresql/data
+    networks:
+      - interna
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salud -d salud"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    <<: *servidor
+    ports:
+      - "127.0.0.1:8090:8000"
+    networks:
+      - interna
+      - publicacion
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    <<: *servidor
+    command: ["python", "-m", "app.worker"]
+    networks:
+      - interna
+
+networks:
+  interna:
+    internal: true
+  publicacion: {}
+
+volumes:
+  pgdata: {}
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt

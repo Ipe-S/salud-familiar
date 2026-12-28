@@ -1,0 +1,87 @@
+"""Comandos de administración. Uso: docker compose exec api python -m app.cli <comando> --help"""
+
+import argparse
+import getpass
+import sys
+from datetime import date
+
+from sqlalchemy.orm import Session
+
+from app.cuentas import servicio
+from app.db import get_engine
+
+
+def _leer_contrasena() -> str:
+    if not sys.stdin.isatty():
+        return sys.stdin.readline().rstrip("\n")
+    primera = getpass.getpass("Contraseña (mínimo 12 caracteres): ")
+    if getpass.getpass("Repite la contraseña: ") != primera:
+        raise SystemExit("Las contraseñas no coinciden.")
+    return primera
+
+
+def _crear_cuenta(db: Session, args: argparse.Namespace) -> None:
+    cuenta = servicio.create_account(
+        db,
+        username=args.usuario,
+        password=_leer_contrasena(),
+        name=args.nombre,
+        birth_date=date.fromisoformat(args.nacimiento),
+        is_admin=args.admin,
+    )
+    tipo = "administradora" if cuenta.is_admin else "normal"
+    print(f"Cuenta {tipo} creada: {cuenta.username}")
+
+
+def _desactivar(db: Session, args: argparse.Namespace) -> None:
+    servicio.set_status(db, args.usuario, "desactivada")
+    print("Cuenta desactivada y sesiones cerradas en todos sus dispositivos.")
+
+
+def _reactivar(db: Session, args: argparse.Namespace) -> None:
+    servicio.set_status(db, args.usuario, "activa")
+    print("Cuenta reactivada. Debe volver a ingresar en sus dispositivos.")
+
+
+def _codigo(db: Session, args: argparse.Namespace) -> None:
+    codigo, _ = servicio.create_recovery_code(db, args.usuario, created_by=None)
+    minutos = int(servicio.RECOVERY_TTL.total_seconds() // 60)
+    print(f"Código de recuperación: {codigo}")
+    print(f"Sirve una sola vez y vence en {minutos} minutos.")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m app.cli", description="Administración de cuentas.")
+    sub = parser.add_subparsers(dest="comando", required=True)
+
+    crear = sub.add_parser("crear-cuenta", help="Crea un integrante con su cuenta. Pide la contraseña.")
+    crear.add_argument("--usuario", required=True)
+    crear.add_argument("--nombre", required=True)
+    crear.add_argument("--nacimiento", required=True, help="Fecha de nacimiento, AAAA-MM-DD")
+    crear.add_argument("--admin", action="store_true", help="Administrador de la familia")
+    crear.set_defaults(func=_crear_cuenta)
+
+    for nombre, func, ayuda in (
+        ("desactivar-cuenta", _desactivar, "Bloquea la cuenta y cierra todas sus sesiones."),
+        ("reactivar-cuenta", _reactivar, "Vuelve a permitir el ingreso."),
+        ("codigo-recuperacion", _codigo, "Emergencia: genera un código de recuperación de 1 hora."),
+    ):
+        p = sub.add_parser(nombre, help=ayuda)
+        p.add_argument("--usuario", required=True)
+        p.set_defaults(func=func)
+
+    args = parser.parse_args(argv)
+    with Session(get_engine()) as db:
+        try:
+            args.func(db, args)
+        except servicio.NoEncontrado:
+            print("No existe una cuenta con ese usuario.", file=sys.stderr)
+            return 1
+        except ValueError as e:
+            print(str(e), file=sys.stderr)
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

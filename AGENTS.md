@@ -1,0 +1,12 @@
+# Notas para agentes
+
+- El equipo de desarrollo es Windows sin Python, JDK ni SDK de Android: todo se compila y prueba con Docker.
+- Pruebas del servidor: `bash scripts/pruebas.sh servidor` (usa `server/docker-compose.test.yml`, base desechable).
+- Pruebas y compilación de Android: `bash scripts/pruebas.sh android` (imagen `android/docker/Dockerfile`, caché en el volumen `salud-familiar-gradle`).
+- Stack local: `cd deploy && docker compose up -d --build --wait`, luego `curl http://127.0.0.1:8090/health`.
+- La imagen del servidor tiene dos etapas: `runtime` (Compose) y `test` (pytest). Compose debe usar `target: runtime`.
+- Migraciones escritas a mano; `tests/test_migrations.py` verifica que coincidan con `app/models.py`.
+- No modificar la configuración de git; el hook se activa con `git config core.hooksPath .githooks` (lo hace el usuario).
+- Comandos de administración de cuentas: `docker compose exec api python -m app.cli --help` (ver `docs/cuentas.md`).
+- Las pruebas que dependen de la hora usan el fixture `reloj` (`tests/conftest.py`); el código debe llamar `clock.now()`, nunca `datetime.now()` directo.
+- En esta terminal los heredocs de más de ~8 KB se cortan: escribir archivos grandes en partes o con la herramienta de archivos.

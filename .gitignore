@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+deploy/secrets/*
+!deploy/secrets/.gitkeep
+deploy/.env

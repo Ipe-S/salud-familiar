@@ -2,18 +2,18 @@
 
 ## 1. Base del proyecto y despliegue
 
-- [ ] 1.1 Crear `server/`, `android/` y `deploy/` con README, y verificar que ambos proyectos compilan en limpio
-- [ ] 1.2 Crear `docker-compose.yml` con `api`, `worker` y `db`, sin root y con puerto solo en `127.0.0.1:8090`; verificar con `docker compose up` que `/health` responde 200
-- [ ] 1.3 Configurar Alembic y la primera migración; verificar que sube y baja sin errores sobre una base vacía
+- [x] 1.1 Crear `server/`, `android/` y `deploy/` con README, y verificar que ambos proyectos compilan en limpio
+- [x] 1.2 Crear `docker-compose.yml` con `api`, `worker` y `db`, sin root y con puerto solo en `127.0.0.1:8090`; verificar con `docker compose up` que `/health` responde 200
+- [x] 1.3 Configurar Alembic y la primera migración; verificar que sube y baja sin errores sobre una base vacía
 - [ ] 1.4 Publicar con `tailscale serve` en 8443 y limitar la regla de acceso a ese puerto; verificar desde un teléfono que la API responde y que SSH, Cockpit y Portainer no
-- [ ] 1.5 Agregar pruebas automáticas en cada commit; verificar que una prueba rota detiene la integración
+- [x] 1.5 Agregar pruebas automáticas en cada commit; verificar que una prueba rota detiene la integración
 
 ## 2. Cuentas y sesiones
 
-- [ ] 2.1 Implementar cuentas con Argon2id e inicio de sesión con límite de intentos; verificar con pruebas de los escenarios de `user-auth`
-- [ ] 2.2 Implementar token de renovación rotatorio por dispositivo y revocación; verificar que un token reutilizado cierra la sesión
-- [ ] 2.3 Implementar código de recuperación y comando de emergencia en el servidor; verificar que vence en 1 hora y sirve una vez
-- [ ] 2.4 Documentar altas, bajas y recuperación en `docs/cuentas.md`; verificar siguiendo los pasos con una cuenta de prueba
+- [x] 2.1 Implementar cuentas con Argon2id e inicio de sesión con límite de intentos; verificar con pruebas de los escenarios de `user-auth`
+- [x] 2.2 Implementar token de renovación rotatorio por dispositivo y revocación; verificar que un token reutilizado cierra la sesión
+- [x] 2.3 Implementar código de recuperación y comando de emergencia en el servidor; verificar que vence en 1 hora y sirve una vez
+- [x] 2.4 Documentar altas, bajas y recuperación en `docs/cuentas.md`; verificar siguiendo los pasos con una cuenta de prueba
 
 ## 3. Familia y permisos
 

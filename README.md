@@ -42,3 +42,29 @@ Esto pasa sus requisitos a `openspec/specs/`, que queda como la descripción ofi
 - Los avisos externos no llevan datos de salud.
 - La app no recomienda dosis ni interpreta síntomas o resultados.
 - No se cargan datos reales hasta haber restaurado un respaldo con éxito.
+
+## Estructura
+
+| Carpeta | Contenido |
+| --- | --- |
+| `server/` | API y worker (Python, FastAPI). Ver `server/README.md` |
+| `android/` | Aplicación (Kotlin, Compose). Ver `android/README.md` |
+| `deploy/` | Docker Compose y publicación con Tailscale. Ver `deploy/README.md` |
+| `scripts/` | Pruebas en contenedores |
+
+## Pruebas
+
+Solo requieren Docker. Desde Git Bash o el servidor:
+
+```bash
+scripts/pruebas.sh            # servidor y Android
+scripts/pruebas.sh servidor
+```
+
+Para que cada commit ejecute las pruebas y se detenga si alguna falla, activa el hook una vez en cada clon:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+El hook siempre prueba el servidor, y prueba Android solo si el commit incluye cambios en `android/`. Al subir el repositorio a GitHub, `.github/workflows/pruebas.yml` repite las pruebas en cada push.

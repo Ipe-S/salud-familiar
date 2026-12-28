@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Bloquea el commit si fallan las pruebas. Activar una vez con: git config core.hooksPath .githooks
+set -uo pipefail
+
+raiz="$(git rev-parse --show-toplevel)"
+cambios="$(git diff --cached --name-only)"
+
+"$raiz/scripts/pruebas.sh" servidor || { echo "Commit detenido: fallaron las pruebas del servidor." >&2; exit 1; }
+
+if grep -q '^android/' <<<"$cambios"; then
+  "$raiz/scripts/pruebas.sh" android || { echo "Commit detenido: fallaron las pruebas de Android." >&2; exit 1; }
+fi
