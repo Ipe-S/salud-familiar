@@ -1,0 +1,44 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Producto: aplicación familiar autoalojada para coordinar la salud de padres, hijos, abuelos y abuelas en Chile.
+  Uso: personal, una sola familia, 5 a 12 integrantes, mantenida por una persona. Todo el software y los servicios deben ser gratuitos.
+
+  Arquitectura: monolito modular. Servidor Debian 13 en casa con Docker Compose (api, worker, db).
+  Servidor: Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL. Pruebas con pytest.
+  Android: Kotlin, Jetpack Compose, Room, WorkManager, AlarmManager. Pruebas con JUnit y Compose Testing.
+  Acceso: solo por Tailscale con HTTPS. Ningún puerto abierto a internet.
+  Avisos: alarmas locales primero; FCM solo como señal genérica sin datos de salud.
+  Respaldo: restic cifrado, con copia fuera de casa.
+
+  Dominio chileno: Fonasa (tramos A-D), Isapre, CESFAM, CECOSF, posta, SAPU, SAR, COSAM, hospital, clínica, GES, interconsulta, lista de espera, receta, bono, RUN.
+  Interfaz: español de Chile, frases simples, apta para personas mayores (texto grande, TalkBack, zonas táctiles de 48 dp o más).
+  Zona horaria principal: America/Santiago, con cambio de hora.
+
+  Reglas permanentes:
+  - Toda consulta a datos de salud pasa por la autorización por integrante.
+  - Los registros técnicos y los avisos externos no contienen datos de salud.
+  - La app no recomienda dosis, no diagnostica y no interpreta resultados.
+  - Nunca afirmar que una persona no tomó un medicamento; decir "sin confirmación".
+  - En pruebas y ejemplos usar solo datos ficticios.
+  - No suponer integraciones con Fonasa, Isapres, ClaveÚnica ni fichas clínicas.
+
+rules:
+  proposal:
+    - Indicar de qué cambios anteriores depende
+  specs:
+    - Describir comportamiento observable, sin nombrar librerías
+    - Incluir al menos un escenario de error o de falta de permiso cuando
+      corresponda
+  design:
+    - Justificar cada servicio nuevo y confirmar que es gratuito
+    - Explicar qué ocurre si el servidor o la red no están disponibles
+  tasks:
+    - Cada tarea incluye cómo se verifica
+    - Los cambios de autorización, medicamentos y alarmas llevan pruebas
+      automáticas
+skillsScope: project
