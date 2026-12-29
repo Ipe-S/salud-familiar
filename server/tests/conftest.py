@@ -110,3 +110,16 @@ def dar_permiso(client, familia, integrante_id, usuario, nivel, como="admin.prue
 def nueva_atencion(client, headers, integrante, **datos):
     datos = {"tipo": "control", **datos}
     return client.post(f"/integrantes/{integrante}/atenciones", json=datos, headers=headers)
+
+
+@pytest.fixture(autouse=True)
+def almacen_de_documentos(tmp_path, monkeypatch):
+    """Cada prueba usa su propia carpeta y una clave de prueba (nunca la real)."""
+    from app.documentos import almacen
+
+    monkeypatch.setenv("DOCUMENTOS_DIR", str(tmp_path / "documentos"))
+    monkeypatch.setenv("DOCUMENTOS_CLAVE", "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=")
+    monkeypatch.delenv("DOCUMENTOS_CLAVE_FILE", raising=False)
+    almacen.clave.cache_clear()
+    yield tmp_path / "documentos"
+    almacen.clave.cache_clear()

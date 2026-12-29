@@ -22,9 +22,14 @@ x-servidor: &servidor
     DB_NAME: salud
     DB_USER: salud
     DB_PASSWORD_FILE: /run/secrets/db_password
+    DOCUMENTOS_CLAVE_FILE: /run/secrets/documentos_clave
+    DOCUMENTOS_DIR: /srv/documentos
     TZ: America/Santiago
   secrets:
     - db_password
+    - documentos_clave
+  volumes:
+    - ${DOCS_DATA:-documentos}:/srv/documentos
   depends_on:
     db:
       condition: service_healthy
@@ -73,6 +78,7 @@ services:
   push:
     <<: *servidor
     profiles: ["push"]
+    volumes: []
     command: ["python", "-m", "app.avisos.servicio_push"]
     environment:
       DB_HOST: db
@@ -96,9 +102,12 @@ networks:
 
 volumes:
   pgdata: {}
+  documentos: {}
 
 secrets:
   db_password:
     file: ./secrets/db_password.txt
+  documentos_clave:
+    file: ./secrets/documentos_clave.txt
   fcm:
     file: ./secrets/fcm.json

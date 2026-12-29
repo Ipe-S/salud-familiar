@@ -91,6 +91,7 @@ MENSAJES = {
     respaldos.AVISO_ATRASADO: "No hay un respaldo correcto en las últimas 36 horas. Revisa el servidor.",
     respaldos.AVISO_EXTERNO: "La copia fuera de casa tiene más de 7 días. Revisa el destino externo.",
     "ficha_sin_revisar": "La ficha de emergencia de {nombre} lleva más de 6 meses sin revisión. Confírmala o actualízala.",
+    "documento_danado": "Un documento no pasó la verificación de integridad. Recupéralo desde el respaldo (docs/restauracion.md).",
 }
 
 

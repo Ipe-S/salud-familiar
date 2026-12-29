@@ -9,6 +9,7 @@ from app.atenciones import recordatorios
 from app.avisos import escalamiento, outbox
 from app.retiros import avisos as retiros_avisos
 from app.emergencia import servicio as emergencia
+from app.documentos import servicio as documentos
 from app.cuentas import servicio
 from app.db import get_engine, ping
 from app.familia import permisos
@@ -55,6 +56,7 @@ def main() -> None:
                 _tarea("respaldos", respaldos.revisar)
                 _tarea("avisos_de_retiros", retiros_avisos.revisar)
                 _tarea("fichas_de_emergencia", emergencia.revisar)
+                _tarea("papelera_de_documentos", documentos.purgar)
         vuelta += 1
         for _ in range(INTERVAL_SECONDS):
             if stopping:

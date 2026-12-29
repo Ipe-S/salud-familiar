@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     AccessGrant, AuditEvent, CareEvent, Dose, HealthCoverage, Medication, Member, MemberHealthCenter,
-    SupplementaryInsurance, TherapySeries, EmergencyCard,
+    SupplementaryInsurance, TherapySeries, EmergencyCard, Document,
 )
 
 AUDITADOS = {
@@ -26,8 +26,9 @@ AUDITADOS = {
     Medication: "medicamento",
     Dose: "toma",
     EmergencyCard: "ficha_emergencia",
+    Document: "documento",
 }
-IGNORADOS = {"created_at", "updated_at", "version"}
+IGNORADOS = {"created_at", "updated_at", "version", "extracted_text"}
 ACTOR = "actor"
 
 
@@ -97,7 +98,7 @@ for _modelo in AUDITADOS:
         event.listen(getattr(_modelo, _atributo.key), "set", _sin_efecto, active_history=True, retval=True)
 
 
-def registrar_acceso(db: Session, actor: uuid.UUID, member_id: uuid.UUID, recurso: str) -> None:
+def registrar_acceso(db: Session, actor: uuid.UUID, member_id: uuid.UUID, recurso: str, recurso_id: str | None = None) -> None:
     """Se confirma antes de devolver los datos: si no queda registro, no se entrega la información."""
-    db.add(AuditEvent(account_id=actor, member_id=member_id, action="abrir", resource=recurso))
+    db.add(AuditEvent(account_id=actor, member_id=member_id, action="abrir", resource=recurso, resource_id=recurso_id))
     db.commit()

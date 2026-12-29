@@ -44,6 +44,9 @@ TABLAS = {
     "notification_outbox",
     "idempotency_key",
     "emergency_card",
+    "document",
+    "document_page",
+    "document_link",
 }
 
 

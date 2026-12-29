@@ -602,3 +602,52 @@ class EmergencyCard(Base):
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
     version: Mapped[int] = version_column()
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+DOCUMENT_KINDS = ("receta", "orden", "interconsulta", "resultado", "informe", "epicrisis", "bono", "licencia",
+                  "constancia_ges", "consentimiento", "vacuna", "otro")
+DOCUMENT_LINKS = ("atencion", "receta", "caso_ges")
+
+
+class Document(Base):
+    """Metadatos de un documento. Los archivos van cifrados en disco con nombre aleatorio (design D1)."""
+
+    __tablename__ = "document"
+    __table_args__ = (CheckConstraint(f"kind IN {DOCUMENT_KINDS}", name="kind"),)
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    document_date: Mapped[date | None] = mapped_column(Date, index=True)
+    center_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("health_center.id", ondelete="SET NULL"))
+    uploaded_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    page_count: Mapped[int] = mapped_column(Integer)
+    extracted_text: Mapped[str | None] = mapped_column(Text)
+    ocr_status: Mapped[str] = mapped_column(Text, server_default="pendiente")
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    deleted_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = created_at()
+
+
+class DocumentPage(Base):
+    __tablename__ = "document_page"
+
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document.id", ondelete="CASCADE"), primary_key=True)
+    number: Mapped[int] = mapped_column(Integer, primary_key=True)
+    mime: Mapped[str] = mapped_column(Text)
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(Text)
+    storage_name: Mapped[str] = mapped_column(Text, unique=True)
+
+
+class DocumentLink(Base):
+    __tablename__ = "document_link"
+    __table_args__ = (CheckConstraint(f"target_kind IN {DOCUMENT_LINKS}", name="target_kind"),)
+
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document.id", ondelete="CASCADE"), primary_key=True)
+    target_kind: Mapped[str] = mapped_column(Text, primary_key=True)
+    target_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)

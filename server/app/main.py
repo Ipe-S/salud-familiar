@@ -8,6 +8,7 @@ from app.medicamentos.rutas import router as medicamentos
 from app.retiros.rutas import router as retiros
 from app.sincronizacion.rutas import router as sincronizacion
 from app.emergencia.rutas import router as emergencia
+from app.documentos.rutas import router as documentos
 from app.cuentas.rutas import router as cuentas
 from app.db import ping
 from app.familia.rutas_familia import router as familia
@@ -20,7 +21,7 @@ configurar_registro()
 log = logging.getLogger("app")
 
 app = FastAPI(title="Salud Familiar", version="0.1.0", generate_unique_id_function=lambda route: route.name)
-for router in (cuentas, integrantes, salud, familia, atenciones, medicamentos, retiros, sincronizacion, emergencia):
+for router in (cuentas, integrantes, salud, familia, atenciones, medicamentos, retiros, sincronizacion, emergencia, documentos):
     app.include_router(router)
 
 
