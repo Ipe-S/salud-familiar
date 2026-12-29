@@ -145,7 +145,7 @@ class Aviso(BaseModel):
 class EventoHistorial(BaseModel):
     fecha: datetime
     usuario: str | None = Field(description="Cuenta que hizo el cambio o abrió la información. Vacío si fue un comando del servidor.")
-    accion: Literal["crear", "modificar", "eliminar", "abrir"]
+    accion: Literal["crear", "modificar", "eliminar", "abrir", "compartir"]
     recurso: str
     recurso_id: str | None
     antes: dict[str, str | None] | None

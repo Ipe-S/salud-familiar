@@ -25,7 +25,7 @@
 ## 4. Exportación
 
 - [ ] 4.1 Implementar el resumen PDF por secciones; verificar que excluye registros privados y abre bien en el teléfono
-- [ ] 4.2 Implementar la exportación cifrada; verificar que se abre fuera del sistema y que las cantidades coinciden
+- [x] 4.2 Implementar la exportación cifrada; verificar que se abre fuera del sistema y que las cantidades coinciden
 - [ ] 4.3 Implementar la exportación al calendario; verificar que el título inicial es genérico
 
 ## 5. Integración

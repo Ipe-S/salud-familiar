@@ -5044,6 +5044,114 @@
           }
         }
       }
+    },
+    "/integrantes/{integrante_id}/resumen": {
+      "post": {
+        "tags": [
+          "exportacion"
+        ],
+        "summary": "Resumen en PDF con las secciones elegidas",
+        "operationId": "resumen_pdf",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudResumen"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/exportacion": {
+      "post": {
+        "tags": [
+          "exportacion"
+        ],
+        "summary": "Exportación completa cifrada (titular o responsable)",
+        "operationId": "exportar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudExportacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7464,7 +7572,8 @@
               "crear",
               "modificar",
               "eliminar",
-              "abrir"
+              "abrir",
+              "compartir"
             ],
             "title": "Accion"
           },
@@ -9551,6 +9660,22 @@
         ],
         "title": "Sesion"
       },
+      "SolicitudExportacion": {
+        "properties": {
+          "contrasena": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 12,
+            "title": "Contrasena",
+            "description": "Protege el archivo; no se guarda en el servidor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "contrasena"
+        ],
+        "title": "SolicitudExportacion"
+      },
       "SolicitudRecuperacion": {
         "properties": {
           "usuario": {
@@ -9565,6 +9690,43 @@
           "usuario"
         ],
         "title": "SolicitudRecuperacion"
+      },
+      "SolicitudResumen": {
+        "properties": {
+          "secciones": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "antecedentes",
+                "medicamentos",
+                "adherencia",
+                "atenciones",
+                "preguntas"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Secciones"
+          },
+          "preguntas": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preguntas",
+            "description": "Una pregunta por línea"
+          }
+        },
+        "type": "object",
+        "required": [
+          "secciones"
+        ],
+        "title": "SolicitudResumen"
       },
       "Stock": {
         "properties": {
