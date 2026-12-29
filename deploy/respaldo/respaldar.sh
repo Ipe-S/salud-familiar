@@ -67,6 +67,12 @@ respaldo_local() {
       || { informar --destino local --estado fallo --error documentos; return 1; }
     total=$((total + ${agregado:-0}))
   fi
+  if [[ -n "${CLAVES:-}" && -d "$CLAVES" ]]; then
+    log "Respaldo de claves (firma de la app)"
+    agregado=$(restic "$RESTIC_REPOSITORY" -v "$(ruta "$CLAVES"):/claves:ro" -- backup --json --tag claves /claves | bytes_agregados) \
+      || { informar --destino local --estado fallo --error claves; return 1; }
+    total=$((total + ${agregado:-0}))
+  fi
   log "Retención 7 diarios, 4 semanales y 12 mensuales"
   restic "$RESTIC_REPOSITORY" -- forget "${RETENCION[@]}" --group-by host,tags --prune --quiet \
     || { informar --destino local --estado fallo --error retencion; return 1; }
