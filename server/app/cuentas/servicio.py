@@ -192,7 +192,7 @@ def refresh(db: Session, refresh_token: str) -> Tokens:
     return tokens
 
 
-def authenticate(db: Session, access_token: str) -> tuple[Account, Device]:
+def authenticate(db: Session, access_token: str, version: str | None = None) -> tuple[Account, Device]:
     t = clock.now()
     row = db.execute(
         select(AccessToken, Device, Account)
@@ -205,8 +205,9 @@ def authenticate(db: Session, access_token: str) -> tuple[Account, Device]:
     token, device, account = row
     if token.expires_at <= t or device.revoked_at is not None or account.status != "activa":
         raise SesionInvalida
-    if device.last_used_at is None or t - device.last_used_at > LAST_USED_RESOLUTION:
+    if device.last_used_at is None or t - device.last_used_at > LAST_USED_RESOLUTION or (version and version != device.app_version):
         device.last_used_at = t
+        device.app_version = version or device.app_version
         db.commit()
     return account, device
 

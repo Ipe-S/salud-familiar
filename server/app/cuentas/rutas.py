@@ -61,7 +61,8 @@ def cuenta_actual(sesion: Actual) -> esquemas.CuentaActual:
 def dispositivos(sesion: Actual, db: DB) -> list[esquemas.Dispositivo]:
     return [
         esquemas.Dispositivo(
-            id=d.id, nombre=d.name, ultimo_uso=d.last_used_at, creado=d.created_at, actual=d.id == sesion.device.id
+            id=d.id, nombre=d.name, ultimo_uso=d.last_used_at, version_app=d.app_version, creado=d.created_at,
+            actual=d.id == sesion.device.id
         )
         for d in servicio.list_devices(db, sesion.account)
     ]

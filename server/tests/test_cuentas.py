@@ -108,3 +108,14 @@ def test_comando_crear_cuenta(db, monkeypatch, capsys, migrada):
     assert "creada" in capsys.readouterr().out
     cuenta = servicio.find_account(db, "admin.prueba")
     assert isinstance(cuenta, Account) and cuenta.is_admin
+
+
+def test_guarda_la_version_de_la_app_sin_el_resto_del_agente(client, crear_cuenta):
+    from app.cuentas.dependencias import version_app
+
+    assert version_app("SaludFamiliar/0.7.0 (Android 16)") == "0.7.0 · Android 16"
+    assert version_app("okhttp/4.12.0") is None and version_app(None) is None
+    crear_cuenta("ana.version")
+    t = client.post("/sesiones", json={"usuario": "ana.version", "contrasena": CONTRASENA, "dispositivo": "Teléfono"}).json()
+    h = {"Authorization": f"Bearer {t['token_acceso']}", "User-Agent": "SaludFamiliar/0.7.0 (Android 16)"}
+    assert client.get("/dispositivos", headers=h).json()[0]["version_app"] == "0.7.0 · Android 16"

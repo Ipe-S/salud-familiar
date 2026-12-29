@@ -27,9 +27,13 @@ fun retrofit(baseUrl: String, cliente: OkHttpClient): Retrofit = Retrofit.Builde
     .addConverterFactory(Serializer.kotlinxSerializationJson.asConverterFactory("application/json".toMediaType()))
     .build()
 
+/** Versión de la app y de Android, sin datos personales: permite saber desde el servidor qué versión tiene cada teléfono. */
+val AGENTE = "SaludFamiliar/${cl.familia.salud.BuildConfig.VERSION_NAME} (Android ${android.os.Build.VERSION.RELEASE})"
+
 fun clienteBase(): OkHttpClient.Builder = OkHttpClient.Builder()
     .connectTimeout(15, TimeUnit.SECONDS)
     .readTimeout(30, TimeUnit.SECONDS)
+    .addInterceptor { it.proceed(it.request().newBuilder().header("User-Agent", AGENTE).build()) }
 
 /** Renueva con un cliente sin autenticador, para no entrar en un ciclo. */
 fun renovadorRemoto(baseUrl: String): suspend (String) -> Renovacion {

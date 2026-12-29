@@ -32,6 +32,7 @@ class Dispositivo(BaseModel):
     id: uuid.UUID
     nombre: str
     ultimo_uso: datetime | None
+    version_app: str | None = None
     creado: datetime
     actual: bool
 
