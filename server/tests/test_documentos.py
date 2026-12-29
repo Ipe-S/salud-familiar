@@ -151,3 +151,12 @@ def test_eliminacion_definitiva_borra_los_archivos_del_integrante(client, db, do
     assert client.post(f"/integrantes/{familia['abuela']}/eliminacion/confirmar", json={"codigo": codigo}, headers=admin).status_code == 200
     quedan = [p for p in almacen_de_documentos.rglob("*") if p.is_file()]
     assert len(quedan) == 1
+
+
+def test_muchas_paginas_o_varias_que_suman_mas_de_25_mb_se_rechazan(client, docs):
+    url, hija = docs
+    r = subir(client, url, hija, [(f"{i}.jpg", JPEG) for i in range(31)])
+    assert r.status_code == 400 and "hasta 30 páginas" in r.json()["detail"]
+    grande = b"\xff\xd8\xff\xe0" + b"0" * (13 * 1024 * 1024) + b"\xff\xd9"
+    r = subir(client, url, hija, [("1.jpg", grande), ("2.jpg", grande)])
+    assert r.status_code == 400 and "25 MB" in r.json()["detail"]

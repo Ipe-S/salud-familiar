@@ -70,11 +70,18 @@ def _doc(db: Session, a, documento_id: uuid.UUID, en_papelera: bool = False) -> 
         raise NO_EXISTE from None
 
 
-async def _leer(archivo: UploadFile) -> bytes:
-    contenido = await archivo.read(formatos.MAXIMO + 1)
-    if len(contenido) > formatos.MAXIMO:
-        raise formatos.FormatoInvalido("El documento supera los 25 MB.")
-    return contenido
+async def _leer_todos(archivos: list[UploadFile]) -> list[bytes]:
+    """Lee en orden y corta apenas el total supera el límite: nunca carga más de 25 MB en memoria."""
+    if len(archivos) > formatos.MAXIMO_PAGINAS:
+        raise formatos.FormatoInvalido(f"Un documento puede tener hasta {formatos.MAXIMO_PAGINAS} páginas.")
+    paginas, total = [], 0
+    for archivo in archivos:
+        contenido = await archivo.read(formatos.MAXIMO - total + 1)
+        total += len(contenido)
+        if total > formatos.MAXIMO:
+            raise formatos.FormatoInvalido("El documento supera los 25 MB.")
+        paginas.append(contenido)
+    return paginas
 
 
 @router.post(BASE, status_code=201, summary="Subir un documento (PDF o fotos en el orden elegido)")
@@ -82,7 +89,7 @@ async def subir(a: Gestionar, db: DB, tipo: Annotated[TipoDocumento, Form()], ti
                 archivos: Annotated[list[UploadFile], File(description="Un PDF, o una o más fotos JPEG/PNG en orden")],
                 fecha: Annotated[date | None, Form()] = None, centro_id: Annotated[uuid.UUID | None, Form()] = None) -> Documento:
     try:
-        paginas = [await _leer(f) for f in archivos]
+        paginas = await _leer_todos(archivos)
         d = servicio.crear(db, a.account, a.member, {"kind": tipo, "title": titulo.strip(), "document_date": fecha,
                                                      "center_id": centro_id}, paginas)
     except (*ERRORES, formatos.FormatoInvalido) as exc:

@@ -1,6 +1,7 @@
 """Validación por contenido real, no por la extensión (spec medical-documents)."""
 
 MAXIMO = 25 * 1024 * 1024
+MAXIMO_PAGINAS = 30
 
 
 class FormatoInvalido(ValueError):
