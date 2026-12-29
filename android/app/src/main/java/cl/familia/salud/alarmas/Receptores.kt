@@ -38,6 +38,7 @@ class ReceptorArranque : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 contexto.contenedor.reprogramarAlarmas()
+                if (contexto.contenedor.gestor.activa.value) Despertador.programar(contexto)
             } finally {
                 pendiente.finish()
             }

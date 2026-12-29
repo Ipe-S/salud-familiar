@@ -41,6 +41,7 @@
         </service>
         <receiver android:name=".alarmas.ReceptorAlarma" android:exported="false" />
         <receiver android:name=".alarmas.ReceptorAccion" android:exported="false" />
+        <receiver android:name=".alarmas.ReceptorDespertador" android:exported="false" />
         <receiver android:name=".alarmas.ReceptorArranque" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

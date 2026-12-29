@@ -6,6 +6,8 @@ Guía de la tarea 5.6 de `atenciones-y-medicamentos`. Síguela en cada teléfono
 
 **Sin push** (decisión del 29-12-2026). Las alarmas de medicamentos suenan igual, porque son locales. Los avisos entre familiares, incluido el de una toma crítica "sin confirmación", llegan cuando el teléfono del cuidador sincroniza: cada 15 minutos o más, y Android puede atrasarlo con el teléfono en reposo. La app lo advierte al marcar un medicamento como crítico. Para activar el push más adelante, sigue la sección "Push con Firebase (administrador)".
 
+Para que esa sincronización no se atrase horas con el teléfono en reposo, la app programa una alarma "aun en reposo" cada 15 minutos que lanza una sincronización urgente (WorkManager por sí solo se posterga en Doze, aunque la app no tenga restricciones de batería). Requiere el permiso de alarmas exactas, el mismo de las tomas. En la pestaña Avisos se ve la hora y el resultado de la última sincronización automática.
+
 ## Cómo funcionan los avisos
 
 | Capa | Necesita red | Para qué |

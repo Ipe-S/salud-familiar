@@ -12,6 +12,7 @@ import cl.familia.salud.alarmas.Notificador
 import cl.familia.salud.alarmas.crearCanalAvisos
 import cl.familia.salud.alarmas.ProgramadorAlarmas
 import cl.familia.salud.alarmas.TrabajoSincronizacion
+import cl.familia.salud.alarmas.Despertador
 import cl.familia.salud.alarmas.crearCanales
 import cl.familia.salud.alarmas.planificar
 import cl.familia.salud.bloqueo.PoliticaBloqueo
@@ -73,6 +74,7 @@ class Contenedor(
     private fun borrarDatosLocales() {
         alarmas.cancelarTodas()
         TrabajoSincronizacion.cancelar(contexto)
+        Despertador.cancelar(contexto)
         BaseLocal.eliminar(contexto, _base)
         java.io.File(contexto.cacheDir, "compartidos").deleteRecursively()
         listOf("silencio", "avisos_vistos", "diagnostico").forEach { contexto.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
@@ -103,6 +105,7 @@ class SaludApp : Application() {
                 if (activa) {
                     TrabajoSincronizacion.programar(this@SaludApp)
                     TrabajoSincronizacion.ahora(this@SaludApp)
+                    Despertador.programar(this@SaludApp)
                     Push.registrar(this@SaludApp)
                 }
             }

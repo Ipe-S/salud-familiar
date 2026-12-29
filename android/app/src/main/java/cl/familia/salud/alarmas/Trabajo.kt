@@ -7,6 +7,8 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
+import androidx.work.ForegroundInfo
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -19,6 +21,13 @@ import java.util.concurrent.TimeUnit
  * no tenga servicios de Google. Después de sincronizar reprograma las alarmas.
  */
 class TrabajoSincronizacion(contexto: Context, parametros: WorkerParameters) : CoroutineWorker(contexto, parametros) {
+    /** Antes de Android 12, un trabajo urgente necesita una notificación mientras corre. */
+    override suspend fun getForegroundInfo(): ForegroundInfo {
+        crearCanalSilencio(applicationContext)
+        return ForegroundInfo(7_000_002, androidx.core.app.NotificationCompat.Builder(applicationContext, CANAL_TOMAS_SILENCIO)
+            .setSmallIcon(cl.familia.salud.R.drawable.ic_aviso).setContentTitle("Actualizando Salud Familiar").build())
+    }
+
     override suspend fun doWork(): Result {
         val c = applicationContext.contenedor
         if (!c.gestor.activa.value) return Result.success()
@@ -44,6 +53,13 @@ class TrabajoSincronizacion(contexto: Context, parametros: WorkerParameters) : C
         fun programar(contexto: Context) {
             WorkManager.getInstance(contexto).enqueueUniquePeriodicWork(PERIODICA, ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<TrabajoSincronizacion>(15, TimeUnit.MINUTES).setConstraints(conRed).build())
+        }
+
+        /** Desde el despertador: corre aunque el teléfono esté en reposo, dentro de la cuota del sistema. */
+        fun urgente(contexto: Context) {
+            WorkManager.getInstance(contexto).enqueueUniqueWork(INMEDIATA, ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<TrabajoSincronizacion>().setConstraints(conRed)
+                    .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST).build())
         }
 
         fun ahora(contexto: Context) {
