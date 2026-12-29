@@ -23,7 +23,7 @@
 
 ## 4. Sincronización
 
-- [ ] 4.1 Implementar cursor de cambios, cola local y claves de idempotencia; verificar reenvíos y cortes a mitad de envío
+- [x] 4.1 Implementar cursor de cambios, cola local y claves de idempotencia; verificar reenvíos y cortes a mitad de envío
 - [ ] 4.2 Implementar la base local cifrada y su borrado; verificar que el archivo no se puede leer sin la clave
 - [ ] 4.3 Implementar pantalla de conflictos; verificar con dos teléfonos editando la misma dosis sin conexión
 
