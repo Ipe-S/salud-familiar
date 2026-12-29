@@ -23,15 +23,7 @@ class ReceptorAccion : BroadcastReceiver() {
         NotificationManagerCompat.from(contexto).cancel(alarma.tomaId.hashCode())
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                val c = contexto.contenedor
-                if (intent.action == ACCION_TOMADA) {
-                    c.tomas.registrar(alarma.integranteId, alarma.medicamentoId, alarma.tomaId, "tomada", null)
-                } else {
-                    val hasta = Instant.now().plus(POSPOSICION)
-                    c.tomas.registrar(alarma.integranteId, alarma.medicamentoId, alarma.tomaId, "pospuesta", hasta)
-                    ProgramadorAlarmas(contexto).programar(alarma.copy(cuando = hasta))
-                }
-                TrabajoSincronizacion.ahora(contexto)
+                procesarAccion(contexto, intent.action, alarma)
             } finally {
                 pendiente.finish()
             }
@@ -52,3 +44,16 @@ class ReceptorArranque : BroadcastReceiver() {
         }
     }
 }
+/** Registra "Tomada" o "Posponer": queda en la cola local y se envía al recuperar conexión. */
+suspend fun procesarAccion(contexto: Context, accion: String?, alarma: Alarma) {
+    val c = contexto.contenedor
+    if (accion == ACCION_TOMADA) {
+        c.tomas.registrar(alarma.integranteId, alarma.medicamentoId, alarma.tomaId, "tomada", null)
+    } else {
+        val hasta = Instant.now().plus(POSPOSICION)
+        c.tomas.registrar(alarma.integranteId, alarma.medicamentoId, alarma.tomaId, "pospuesta", hasta)
+        ProgramadorAlarmas(contexto).programar(alarma.copy(cuando = hasta))
+    }
+    TrabajoSincronizacion.ahora(contexto)
+}
+

@@ -2,6 +2,17 @@
 
 Guía para las verificaciones que requieren un teléfono real (tareas 5.1 a 5.4 de `fundacion-familiar`).
 
+## Teléfono de referencia
+
+La app se prueba en un **Samsung Galaxy S26 Ultra** (Android 16, One UI 8). Por eso apunta a la API 36 y sus bibliotecas nativas (SQLCipher) están alineadas a 16 KB; la verificación es `zipalign -c -P 16 -v 4 app-release.apk`. Funciona desde Android 8 (API 26).
+
+En el Samsung, después de instalar:
+
+1. En la pestaña **Avisos** de la app deja los tres permisos en "Listo". Android 14 o superior no concede de inicio el permiso de alarmas exactas.
+2. Ajustes > Batería > Límites de uso en segundo plano > **Apps que nunca se suspenden**: agrega Salud Familiar.
+3. Ajustes > Apps > Salud Familiar > Batería: **Sin restricciones**.
+4. Ajustes > Notificaciones > Notificaciones en pantalla de bloqueo: deja "Ocultar contenido" o el valor por defecto. La app ya muestra solo "Hay un aviso familiar" con el teléfono bloqueado.
+
 ## Compilar el APK
 
 Desde la raíz del repositorio, en PowerShell. La primera vez descarga el SDK y las dependencias.
@@ -79,7 +90,7 @@ Compila y verifica la versión firmada:
 
 ```powershell
 docker run --rm -v "${PWD}/android:/proyecto" -v salud-familiar-gradle:/root/.gradle -v salud-familiar-m2:/root/.m2 `
-  salud-familiar-android-build sh -c "./gradlew --no-daemon assembleRelease -PsaludFamiliar.apiUrl=https://nodo-casa.<tailnet>.ts.net:8443/ && /opt/android-sdk/build-tools/34.0.0/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk"
+  salud-familiar-android-build sh -c "./gradlew --no-daemon assembleRelease -PsaludFamiliar.apiUrl=https://nodo-casa.<tailnet>.ts.net:8443/ && /opt/android-sdk/build-tools/36.0.0/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk"
 ```
 
 Anota el `SHA-256 digest` del certificado: la consola lo pide al registrar el paquete.

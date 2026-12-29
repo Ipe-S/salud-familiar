@@ -24,14 +24,14 @@ val apiUrl: String = (findProperty("saludFamiliar.apiUrl") as String?)
 
 android {
     namespace = "cl.familia.salud"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "cl.familia.salud"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "0.2.1"
     }
 
     signingConfigs {

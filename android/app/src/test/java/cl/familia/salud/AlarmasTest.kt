@@ -10,7 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.familia.salud.alarmas.ACCION_TOMADA
 import cl.familia.salud.alarmas.Alarma
 import cl.familia.salud.alarmas.ProgramadorAlarmas
-import cl.familia.salud.alarmas.ReceptorAccion
+import cl.familia.salud.alarmas.procesarAccion
 import cl.familia.salud.alarmas.ReceptorAlarma
 import cl.familia.salud.alarmas.TEXTO_GENERICO
 import cl.familia.salud.alarmas.intentAlarma
@@ -89,10 +89,7 @@ class AlarmasTest {
             almacen = cl.familia.salud.sesion.AlmacenEnMemoria(), abrirBase = { base }))
         app.contenedor.gestor.iniciar(cl.familia.salud.sesion.Tokens("a", "r", "d"))
         val alarma = Alarma("$MED:2026-03-01T20:00", MED, ABUELA, ahora, "t", "d", true)
-        ReceptorAccion().onReceive(app, intentAlarma(app, alarma).setAction(ACCION_TOMADA))
-        repeat(50) {
-            if (base.dao().cantidadEnvios() == 0) { Thread.sleep(20); ShadowLooper.idleMainLooper() }
-        }
+        procesarAccion(app, ACCION_TOMADA, alarma)
         val envio = base.dao().pendientes().single()
         assertEquals("/integrantes/$ABUELA/medicamentos/$MED/tomas/$MED:2026-03-01T20:00", envio.ruta)
         assertEquals("""{"estado":"tomada"}""", envio.cuerpo)

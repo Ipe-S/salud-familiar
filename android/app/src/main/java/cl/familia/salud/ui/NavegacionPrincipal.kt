@@ -1,6 +1,7 @@
 package cl.familia.salud.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -69,8 +70,8 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
         c.sincronizador.encolar(metodo, ruta, cuerpo, descripcion)
         TrabajoSincronizacion.ahora(contexto)
     }
-    Scaffold(modifier, bottomBar = {
-        NavigationBar {
+    Scaffold(modifier, contentWindowInsets = WindowInsets(0), bottomBar = {
+        NavigationBar(windowInsets = WindowInsets(0)) {
             PESTANAS.forEach { (ruta, nombre) ->
                 NavigationBarItem(selected = actual?.destination?.route == ruta, onClick = {
                     nav.navigate(ruta) { popUpTo(nav.graph.startDestinationId); launchSingleTop = true }
