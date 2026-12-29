@@ -41,6 +41,8 @@ object TextosMedicamentos {
     const val SIN_CONFIRMACION = "Sin confirmación"
     const val SEGUN_NECESIDAD = "Según necesidad: sin horario fijo"
     const val REVISAR = "Revisa que el resumen coincida con la receta antes de guardar."
+    const val SIN_PUSH = "Sin avisos push, los cuidadores se enteran cuando su teléfono sincroniza, y puede atrasarse. " +
+        "Las alarmas de la persona suenan igual a su hora."
 }
 
 private val HORA = DateTimeFormatter.ofPattern("HH:mm")

@@ -87,6 +87,15 @@ def encolar(db: Session) -> int:
     return creados
 
 
+def limpiar(db: Session) -> int:
+    """Sin servicio de push (o con avisos ya viejos), la cola no crece sin fin: los avisos siguen en la app."""
+    from sqlalchemy import delete
+
+    r = db.execute(delete(NotificationOutbox).where(NotificationOutbox.created_at < clock.now() - timedelta(days=7)))
+    db.commit()
+    return r.rowcount
+
+
 def entregar(db: Session, enviador: Enviador | None) -> int:
     if enviador is None:
         return 0

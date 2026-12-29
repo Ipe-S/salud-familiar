@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -91,3 +91,11 @@ def test_sin_credenciales_no_se_envia_nada(db, con_avisos, monkeypatch):
     outbox.encolar(db)
     assert outbox.construir_enviador() is None
     assert outbox.entregar(db, None) == 0
+
+
+def test_sin_servicio_de_push_la_cola_se_limpia_a_los_7_dias(db, reloj, con_avisos):
+    creados = outbox.encolar(db)
+    assert creados >= 3 and outbox.limpiar(db) == 0
+    db.query(NotificationOutbox).update({NotificationOutbox.created_at: reloj.actual - timedelta(days=8)})
+    db.commit()
+    assert outbox.limpiar(db) == creados

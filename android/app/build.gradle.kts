@@ -35,8 +35,8 @@ android {
         applicationId = "cl.familia.salud"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.3.1"
+        versionCode = 6
+        versionName = "0.3.2"
         fcm.forEach { (clave, valor) -> buildConfigField("String", "FCM_${clave.uppercase()}", "\"$valor\"") }
     }
 

@@ -56,6 +56,7 @@ def main() -> None:
             if vuelta % CLEANUP_EVERY == 0:
                 _tarea("limpieza", servicio.cleanup)
                 _tarea("idempotencia", idempotencia.limpiar)
+                _tarea("cola_push", outbox.limpiar)
                 _tarea("mayoria_de_edad", permisos.revisar_mayoria)
                 _tarea("respaldos", respaldos.revisar)
                 _tarea("avisos_de_retiros", retiros_avisos.revisar)

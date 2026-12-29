@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import cl.familia.salud.alarmas.Push
 import cl.familia.salud.api.models.Horario
 import cl.familia.salud.api.models.TratamientoDatos
 import cl.familia.salud.datos.Resultado
@@ -88,6 +89,7 @@ fun PantallaNuevoTratamiento(
         Campo(indicaciones, { indicaciones = it; resumen = null }, "Indicaciones de la receta (opcional)", ultimo = true)
         Casilla("Uso permanente", permanente) { permanente = it; resumen = null }
         Casilla("Avisar a los cuidadores si una toma queda sin confirmación", critico) { critico = it; resumen = null }
+        if (critico && !Push.configurado()) Text(TextosMedicamentos.SIN_PUSH, color = MaterialTheme.colorScheme.error)
         MensajeError(error)
         val r = resumen
         if (r == null) {

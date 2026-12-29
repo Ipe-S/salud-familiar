@@ -2,6 +2,10 @@
 
 Guía de la tarea 5.6 de `atenciones-y-medicamentos`. Síguela en cada teléfono recién instalado: muchas marcas detienen las apps en segundo plano y, sin estos ajustes, una alarma de medicamento puede no sonar.
 
+## Estado actual
+
+**Sin push** (decisión del 29-12-2026). Las alarmas de medicamentos suenan igual, porque son locales. Los avisos entre familiares, incluido el de una toma crítica "sin confirmación", llegan cuando el teléfono del cuidador sincroniza: cada 15 minutos o más, y Android puede atrasarlo con el teléfono en reposo. La app lo advierte al marcar un medicamento como crítico. Para activar el push más adelante, sigue la sección "Push con Firebase (administrador)".
+
 ## Cómo funcionan los avisos
 
 | Capa | Necesita red | Para qué |
