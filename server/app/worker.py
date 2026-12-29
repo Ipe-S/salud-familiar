@@ -9,6 +9,7 @@ from app.atenciones import recordatorios
 from app.avisos import escalamiento, outbox
 from app.retiros import avisos as retiros_avisos
 from app.emergencia import servicio as emergencia
+from app.documentos import ocr
 from app.documentos import servicio as documentos
 from app.cuentas import servicio
 from app.db import get_engine, ping
@@ -49,6 +50,8 @@ def main() -> None:
             _tarea("recordatorios", recordatorios.revisar)
             _tarea("escalamiento", escalamiento.revisar)
             _tarea("encolar_push", outbox.encolar)
+            _tarea("ocr_encolar", ocr.encolar)
+            _tarea("ocr_recoger", ocr.recoger)
             if vuelta % CLEANUP_EVERY == 0:
                 _tarea("limpieza", servicio.cleanup)
                 _tarea("idempotencia", idempotencia.limpiar)

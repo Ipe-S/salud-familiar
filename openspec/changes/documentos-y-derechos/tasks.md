@@ -11,7 +11,7 @@
 - [x] 2.1 Implementar almacenamiento AES-256-GCM y huella; verificar que un archivo alterado se detecta
 - [x] 2.2 Implementar carga con validación de contenido y tamaño; verificar archivos falsos, vacíos y de más de 25 MB
 - [ ] 2.3 Implementar captura de varias páginas; verificar legibilidad de una receta manuscrita y una impresa
-- [ ] 2.4 Implementar OCR local en un contenedor sin red y búsqueda con permisos; verificar que no hay resultados de integrantes no accesibles
+- [x] 2.4 Implementar OCR local en un contenedor sin red y búsqueda con permisos; verificar que no hay resultados de integrantes no accesibles
 - [x] 2.5 Implementar papelera de 30 días; verificar recuperación con vínculos y borrado al vencer
 - [ ] 2.6 Incluir documentos y clave en la guía de restauración; verificar abriendo un documento restaurado en un equipo limpio
 

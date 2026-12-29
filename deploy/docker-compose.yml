@@ -71,8 +71,42 @@ services:
   worker:
     <<: *servidor
     command: ["python", "-m", "app.worker"]
+    environment:
+      DB_HOST: db
+      DB_NAME: salud
+      DB_USER: salud
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      DOCUMENTOS_CLAVE_FILE: /run/secrets/documentos_clave
+      DOCUMENTOS_DIR: /srv/documentos
+      OCR_DIR: /srv/ocr
+      TZ: America/Santiago
+    volumes:
+      - ${DOCS_DATA:-documentos}:/srv/documentos
+      - ocr:/srv/ocr
     networks:
       - interna
+
+  # OCR en español sin red ni base de datos: recibe trabajos por la carpeta compartida con el worker.
+  ocr:
+    <<: *seguridad
+    build:
+      context: ../server
+      target: ocr
+    image: salud-familiar-ocr:${TAG:-local}
+    user: "10001:10001"
+    read_only: true
+    network_mode: none
+    tmpfs:
+      - /tmp
+    environment:
+      DOCUMENTOS_CLAVE_FILE: /run/secrets/documentos_clave
+      DOCUMENTOS_DIR: /srv/documentos
+      OCR_DIR: /srv/ocr
+    secrets:
+      - documentos_clave
+    volumes:
+      - ${DOCS_DATA:-documentos}:/srv/documentos:ro
+      - ocr:/srv/ocr
 
   # Opcional: docker compose --profile push up -d. Único servicio con salida a internet, solo hacia FCM.
   push:
@@ -103,6 +137,7 @@ networks:
 volumes:
   pgdata: {}
   documentos: {}
+  ocr: {}
 
 secrets:
   db_password:
