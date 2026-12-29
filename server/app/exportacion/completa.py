@@ -19,7 +19,7 @@ from app.documentos import servicio as documentos
 from app.emergencia import servicio as emergencia
 from app.familia.autorizacion import Contexto
 from app.models import (
-    CareEvent, Document, Dose, GesCase, GesStage, HealthCoverage, Medication, MedicationVersion, Member,
+    Document, Dose, GesCase, GesStage, HealthCoverage, Medication, MedicationVersion, Member,
     Pickup, Prescription, StockMovement, SupplementaryInsurance,
 )
 
