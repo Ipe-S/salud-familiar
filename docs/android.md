@@ -86,6 +86,12 @@ Anota el `SHA-256 digest` del certificado: la consola lo pide al registrar el pa
 
 **Respaldo de la clave:** copia `salud-familiar.jks` y `keystore.properties` al respaldo cifrado (restic, grupo 6) y a un segundo lugar fuera del servidor, junto con las demás claves de recuperación.
 
+Estado actual: la clave ya existe (`android/firma/salud-familiar.jks`, fuera de git) y su copia está en `/mnt/datos/salud-familiar/claves/android` del servidor, incluida en el respaldo diario (etiqueta `claves`, también en B2). Huella SHA-256 del certificado:
+
+```text
+ecd9461c79e53a35916b01bb23bac501abc96fbc92695b3d6eaf1f7679a96bd7
+```
+
 ### Cuenta de distribución limitada
 
 Es gratuita y permite instalar la app en hasta 50 dispositivos autorizados. Requisitos y pasos actualizados:
