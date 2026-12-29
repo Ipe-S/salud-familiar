@@ -13,8 +13,8 @@ from app.models import ContactChannel, GesCase, GesProblem, GesStage, Member, No
 
 PLAZO, VENCIDO = "ges_plazo", "ges_vencido"
 TIPOS = (PLAZO, VENCIDO)
-ANTES = (timedelta(days=7), timedelta(days=1))
-ETAPAS = {"confirmacion": "confirmación diagnóstica", "diagnostico": "diagnóstico", "tratamiento": "tratamiento",
+ANTES = (timedelta(days=10), timedelta(days=1))
+ETAPAS = {"sospecha": "sospecha", "confirmacion": "confirmación diagnóstica", "diagnostico": "diagnóstico", "tratamiento": "tratamiento",
           "seguimiento": "seguimiento", "otra": "etapa"}
 
 
@@ -43,9 +43,16 @@ def revisar(db: Session) -> int:
     return creados
 
 
-def reclamo(db: Session) -> str:
-    canal = db.scalar(select(ContactChannel).where(ContactChannel.kind == "reclamo", ContactChannel.name.ilike("%superintendencia%")))
-    return f"{canal.name} ({canal.phone})" if canal and canal.phone else "la Superintendencia de Salud"
+def _canal(db: Session, nombre: str, respaldo: str) -> str:
+    canal = db.scalar(select(ContactChannel).where(ContactChannel.name.ilike(f"%{nombre}%")).limit(1))
+    return f"{canal.name} ({canal.phone})" if canal and canal.phone else respaldo
+
+
+def reclamo(db: Session, aseguradora: str | None) -> str:
+    canales = [_canal(db, "superintendencia", "la Superintendencia de Salud")]
+    if aseguradora:
+        canales.insert(0, _canal(db, aseguradora.strip(), aseguradora.strip()))
+    return " o ".join(canales)
 
 
 def mensaje(db: Session, tipo: str, recurso: str, nombre: str) -> str:
@@ -59,4 +66,4 @@ def mensaje(db: Session, tipo: str, recurso: str, nombre: str) -> str:
     if tipo == PLAZO:
         return f"{nombre}: la fecha límite de {que} es el {fecha}, según {etapa.deadline_source}."
     return (f"{nombre}: la fecha límite de {que} era el {fecha} y no está registrada como cumplida. "
-            f"Si la garantía no se cumplió, puedes reclamar en {reclamo(db)}.")
+            f"Verifica con {reclamo(db, caso.insurer)} y, si la garantía no se cumplió, reclama.")

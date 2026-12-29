@@ -10,12 +10,14 @@ from app.ges import catalogo
 from app.models import Account, GesCase, GesProblem, GesStage, Member
 
 
-def crear_caso(db: Session, cuenta: Account, member: Member, numero: int, notificado: date | None, notas: str | None) -> GesCase:
+def crear_caso(db: Session, cuenta: Account, member: Member, numero: int, notificado: date | None, notas: str | None,
+               aseguradora: str | None = None, prestador: str | None = None, inicio: date | None = None) -> GesCase:
     version = catalogo.activa(db)
     if version is None or db.get(GesProblem, (version.version, numero)) is None:
         raise NoEncontrado
     caso = GesCase(id=uuid.uuid4(), member_id=member.id, catalog_version=version.version, problem_number=numero,
-                   notified_on=notificado, notes=notas, status="activo", created_by=cuenta.id, version=1, updated_at=clock.now())
+                   notified_on=notificado, notes=notas, insurer=aseguradora, provider=prestador, started_on=inicio,
+                   status="activo", created_by=cuenta.id, version=1, updated_at=clock.now())
     db.add(caso)
     db.commit()
     return caso

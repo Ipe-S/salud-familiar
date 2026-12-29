@@ -13,12 +13,14 @@ from app.deps import get_db
 from app.familia.dependencias import Gestionar, Ver
 from app.familia.rutas_integrantes import ERRORES, error
 from app.ges import catalogo, servicio
-from app.models import GesCase, GesProblem
+from app.models import Document, DocumentLink, GesCase, GesProblem
 
 router = APIRouter(tags=["ges"])
 DB = Annotated[Session, Depends(get_db)]
 BASE = "/integrantes/{integrante_id}/ges"
-TipoEtapa = Literal["confirmacion", "diagnostico", "tratamiento", "seguimiento", "otra"]
+TipoEtapa = Literal["sospecha", "confirmacion", "diagnostico", "tratamiento", "seguimiento", "otra"]
+ADVERTENCIA = ("Información orientativa, registrada por la familia. Tu asegurador (Fonasa o tu Isapre) o la "
+               "Superintendencia de Salud confirman los derechos GES.")
 NO_EXISTE = HTTPException(status.HTTP_404_NOT_FOUND, "Caso GES no encontrado.")
 
 
@@ -52,6 +54,11 @@ class CasoGes(BaseModel):
     problema: ProblemaGes
     version_catalogo: str
     notificado: date | None
+    aseguradora: str | None
+    prestador: str | None
+    inicio: date | None
+    sin_constancia: bool = Field(description="No hay una constancia GES adjunta: dato pendiente")
+    advertencia: str
     estado: Literal["activo", "cerrado"]
     notas: str | None
     etapas: list[EtapaGes]
@@ -61,6 +68,9 @@ class CasoGes(BaseModel):
 class CasoNuevo(BaseModel):
     problema: int = Field(ge=1, description="Número del problema en el catálogo vigente")
     notificado: date | None = Field(None, description="Fecha del formulario de constancia GES")
+    aseguradora: str | None = Field(None, max_length=80, description="Fonasa o el nombre de la Isapre")
+    prestador: str | None = Field(None, max_length=120)
+    inicio: date | None = None
     notas: str | None = Field(None, max_length=500)
 
 
@@ -78,11 +88,18 @@ class EtapaCambios(BaseModel):
     cumplida: date | None = None
 
 
+def _con_constancia(db: Session, c: GesCase) -> bool:
+    return db.scalar(select(Document.id).join(DocumentLink, DocumentLink.document_id == Document.id).where(
+        DocumentLink.target_kind == "caso_ges", DocumentLink.target_id == c.id, Document.kind == "constancia_ges",
+        Document.deleted_at.is_(None)).limit(1)) is not None
+
+
 def caso(db: Session, c: GesCase) -> CasoGes:
     p = db.get(GesProblem, (c.catalog_version, c.problem_number))
     return CasoGes(
         id=c.id, integrante_id=c.member_id, problema=ProblemaGes(numero=p.number, nombre=p.name, enlace=p.link),
-        version_catalogo=c.catalog_version, notificado=c.notified_on, estado=c.status, notas=c.notes,
+        version_catalogo=c.catalog_version, notificado=c.notified_on, aseguradora=c.insurer, prestador=c.provider,
+        inicio=c.started_on, sin_constancia=not _con_constancia(db, c), advertencia=ADVERTENCIA, estado=c.status, notas=c.notes,
         etapas=[EtapaGes(id=e.id, tipo=e.kind, descripcion=e.description, fecha_limite=e.deadline,
                          origen_fecha=e.deadline_source, cumplida=e.completed_on) for e in servicio.etapas(db, c)],
         actualizado=c.updated_at)
@@ -115,7 +132,8 @@ def casos(a: Ver, db: DB) -> list[CasoGes]:
 @router.post(BASE, status_code=201, summary="Registrar un caso GES")
 def crear_caso(datos: CasoNuevo, a: Gestionar, db: DB) -> CasoGes:
     try:
-        return caso(db, servicio.crear_caso(db, a.account, a.member, datos.problema, datos.notificado, datos.notas))
+        return caso(db, servicio.crear_caso(db, a.account, a.member, datos.problema, datos.notificado, datos.notas,
+                                            datos.aseguradora, datos.prestador, datos.inicio))
     except ERRORES as exc:
         raise error(exc) from None
 

@@ -655,7 +655,7 @@ class DocumentLink(Base):
 
 
 GES_CASE_STATUSES = ("activo", "cerrado")
-GES_STAGE_KINDS = ("confirmacion", "diagnostico", "tratamiento", "seguimiento", "otra")
+GES_STAGE_KINDS = ("sospecha", "confirmacion", "diagnostico", "tratamiento", "seguimiento", "otra")
 
 
 class GesCatalogVersion(Base):
@@ -694,6 +694,9 @@ class GesCase(Base):
     catalog_version: Mapped[str] = mapped_column(Text)
     problem_number: Mapped[int] = mapped_column(Integer)
     notified_on: Mapped[date | None] = mapped_column(Date)
+    insurer: Mapped[str | None] = mapped_column(Text)
+    provider: Mapped[str | None] = mapped_column(Text)
+    started_on: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(Text, server_default="activo")
     notes: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))

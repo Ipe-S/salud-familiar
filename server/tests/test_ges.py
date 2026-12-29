@@ -33,7 +33,8 @@ def caso(client, reloj, familia, con_catalogo):
     dar_permiso(client, familia, familia["abuela"], "hija.prueba", "gestionar")
     hija = familia["t"]["hija.prueba"]
     base = f"/integrantes/{familia['abuela']}/ges"
-    r = client.post(base, json={"problema": 21, "notificado": "2026-03-01"}, headers=hija)
+    r = client.post(base, json={"problema": 21, "notificado": "2026-03-01", "aseguradora": "Fonasa",
+                                "prestador": "CESFAM Ficticio", "inicio": "2026-03-01"}, headers=hija)
     assert r.status_code == 201, r.text
     return base, hija, r.json()
 
@@ -69,11 +70,13 @@ def test_avisos_de_plazo_y_vencimiento_con_canal_de_reclamo(client, db, reloj, f
     base, hija, c = caso
     db.add(ContactChannel(name="Superintendencia de Salud", kind="reclamo", phone="600 836 9000",
                           source_url="https://www.supersalud.gob.cl/", reviewed_on=datetime(2026, 1, 1).date(), updated_at=reloj()))
+    db.add(ContactChannel(name="Fonasa", kind="orientacion", phone="600 360 3000", source_url="https://www.fonasa.cl/",
+                          reviewed_on=datetime(2026, 1, 1).date(), updated_at=reloj()))
     db.commit()
     client.post(f"{base}/{c['id']}/etapas", headers=hija, json={
         "tipo": "tratamiento", "fecha_limite": "2026-03-20", "origen_fecha": "constancia GES"})
     vistos = []
-    for dia in (12, 13, 15, 19, 20, 21, 22):
+    for dia in (9, 10, 15, 19, 20, 21, 22):
         reloj.actual = datetime(2026, 3, dia, 10, tzinfo=SCL)
         avisos.revisar(db)
         vistos.append(sorted(n.kind for n in db.scalars(select(Notice))))
@@ -81,7 +84,8 @@ def test_avisos_de_plazo_y_vencimiento_con_canal_de_reclamo(client, db, reloj, f
                       ["ges_plazo", "ges_plazo", "ges_vencido"], ["ges_plazo", "ges_plazo", "ges_vencido"]]
     mensajes = [a["mensaje"] for a in client.get("/avisos", headers=token(client, "hija.prueba")).json()]
     assert any("es el 20-03-2026, según constancia GES" in m for m in mensajes)
-    assert any("no está registrada como cumplida" in m and "600 836 9000" in m for m in mensajes)
+    assert any("no está registrada como cumplida" in m and "Fonasa (600 360 3000)" in m and "600 836 9000" in m
+               for m in mensajes)
 
 
 def test_etapa_cumplida_no_avisa(client, db, reloj, caso):
@@ -113,3 +117,18 @@ def test_cargar_una_version_de_prueba_desde_la_linea_de_comandos(client, db, cas
     archivo.write_text(json.dumps({**prueba, "version": "mala"}), encoding="utf-8")
     assert cli.main(["cargar-catalogo-ges", str(archivo)]) == 1
     assert db.get(GesProblem, ("mala", 1)) is None
+
+
+def test_caso_sin_constancia_queda_pendiente_y_con_advertencia(client, caso):
+    from tests.test_documentos import PDF, subir
+
+    base, hija, c = caso
+    assert c["sin_constancia"] is True and c["aseguradora"] == "Fonasa" and c["prestador"] == "CESFAM Ficticio"
+    assert "orientativa" in c["advertencia"] and "Superintendencia de Salud" in c["advertencia"]
+    assert c["problema"]["enlace"].startswith("https://auge.minsal.cl/")
+    docs = base.replace("/ges", "/documentos")
+    d = subir(client, docs, hija, [("c.pdf", PDF)], tipo="constancia_ges", titulo="Constancia GES").json()
+    client.post(f"{docs}/{d['id']}/vinculos", json={"tipo": "caso_ges", "id": c["id"]}, headers=hija)
+    assert client.get(base, headers=hija).json()[0]["sin_constancia"] is False
+    sospecha = client.post(f"{base}/{c['id']}/etapas", json={"tipo": "sospecha"}, headers=hija)
+    assert sospecha.status_code == 201

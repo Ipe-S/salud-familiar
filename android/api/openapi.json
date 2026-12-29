@@ -6227,6 +6227,49 @@
             ],
             "title": "Notificado"
           },
+          "aseguradora": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aseguradora"
+          },
+          "prestador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prestador"
+          },
+          "inicio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inicio"
+          },
+          "sin_constancia": {
+            "type": "boolean",
+            "title": "Sin Constancia",
+            "description": "No hay una constancia GES adjunta: dato pendiente"
+          },
+          "advertencia": {
+            "type": "string",
+            "title": "Advertencia"
+          },
           "estado": {
             "type": "string",
             "enum": [
@@ -6266,6 +6309,11 @@
           "problema",
           "version_catalogo",
           "notificado",
+          "aseguradora",
+          "prestador",
+          "inicio",
+          "sin_constancia",
+          "advertencia",
           "estado",
           "notas",
           "etapas",
@@ -6293,6 +6341,43 @@
             ],
             "title": "Notificado",
             "description": "Fecha del formulario de constancia GES"
+          },
+          "aseguradora": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aseguradora",
+            "description": "Fonasa o el nombre de la Isapre"
+          },
+          "prestador": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prestador"
+          },
+          "inicio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inicio"
           },
           "notas": {
             "anyOf": [
@@ -7228,6 +7313,7 @@
           "tipo": {
             "type": "string",
             "enum": [
+              "sospecha",
               "confirmacion",
               "diagnostico",
               "tratamiento",
@@ -7300,6 +7386,7 @@
           "tipo": {
             "type": "string",
             "enum": [
+              "sospecha",
               "confirmacion",
               "diagnostico",
               "tratamiento",
