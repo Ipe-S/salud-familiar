@@ -139,3 +139,15 @@ def test_comando_que_verifica_todos_los_documentos(client, db, docs, almacen_de_
     next(p for p in almacen_de_documentos.rglob("*") if p.is_file()).write_bytes(b"alterado")
     assert cli.main(["verificar-documentos"]) == 1
     assert "1 correctas, 1 dañadas" in capsys.readouterr().out
+
+
+def test_eliminacion_definitiva_borra_los_archivos_del_integrante(client, db, docs, familia, almacen_de_documentos):
+    url, hija = docs
+    subir(client, url, hija, [("a.jpg", JPEG), ("b.jpg", JPEG2)])
+    yo = familia["cuentas"]["hija.prueba"].member_id
+    subir(client, f"/integrantes/{yo}/documentos", hija, [("c.pdf", PDF)], titulo="Mío")
+    admin = familia["t"]["admin.prueba"]
+    codigo = client.post(f"/integrantes/{familia['abuela']}/eliminacion", headers=admin).json()["codigo"]
+    assert client.post(f"/integrantes/{familia['abuela']}/eliminacion/confirmar", json={"codigo": codigo}, headers=admin).status_code == 200
+    quedan = [p for p in almacen_de_documentos.rglob("*") if p.is_file()]
+    assert len(quedan) == 1

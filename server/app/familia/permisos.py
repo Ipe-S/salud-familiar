@@ -156,6 +156,13 @@ def confirmar_eliminacion(db: Session, member: Member, codigo: str) -> None:
     if (req is None or req.expires_at <= clock.now()
             or req.code_hash != seguridad.token_hash(seguridad.normalize_code(codigo))):
         raise Conflicto("El código de confirmación no es válido o ya venció. Solicita la eliminación de nuevo.")
+    from app.documentos import almacen
+    from app.models import Document, DocumentPage
+
+    archivos = list(db.scalars(select(DocumentPage.storage_name).join(Document, Document.id == DocumentPage.document_id)
+                               .where(Document.member_id == member.id)))
     db.execute(delete(Account).where(Account.member_id == member.id))
     db.delete(member)
     db.commit()
+    for nombre in archivos:  # los documentos dejan de estar disponibles; los respaldos los conservan hasta su vencimiento
+        almacen.borrar(nombre)
