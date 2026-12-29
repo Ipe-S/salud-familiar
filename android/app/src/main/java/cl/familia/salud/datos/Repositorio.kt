@@ -7,6 +7,7 @@ import cl.familia.salud.api.apis.MedicamentosApi
 import cl.familia.salud.api.apis.DocumentosApi
 import cl.familia.salud.api.apis.GesApi
 import cl.familia.salud.api.apis.EmergenciaApi
+import cl.familia.salud.api.apis.AvisosApi
 import cl.familia.salud.api.apis.SaludApi
 import cl.familia.salud.api.models.Ingreso
 import cl.familia.salud.api.models.InvitacionUso
@@ -31,6 +32,7 @@ class Repositorio(baseUrl: String, val gestor: GestorSesion) {
     val documentos: DocumentosApi = privado.create(DocumentosApi::class.java)
     val ges: GesApi = privado.create(GesApi::class.java)
     val emergencia: EmergenciaApi = privado.create(EmergenciaApi::class.java)
+    val avisos: AvisosApi = privado.create(AvisosApi::class.java)
     val archivos = Archivos(baseUrl, clienteConSesion(gestor))
 
     private fun Sesion.tokens() = Tokens(tokenAcceso, tokenRenovacion, dispositivoId.toString())

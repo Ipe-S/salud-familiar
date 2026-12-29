@@ -25,7 +25,9 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
  * entrega el servidor y las columnas necesarias para filtrar y programar alarmas.
  */
 @Entity(tableName = "integrante")
-data class IntegranteLocal(@PrimaryKey val id: String, val nombre: String, val parentesco: String, val acceso: String)
+data class IntegranteLocal(
+    @PrimaryKey val id: String, val nombre: String, val parentesco: String, val acceso: String, val ultimoContacto: Long? = null,
+)
 
 @Entity(tableName = "atencion", indices = [Index("integranteId"), Index("fecha")])
 data class AtencionLocal(
@@ -138,7 +140,7 @@ interface DaoLocal {
 @Database(
     entities = [IntegranteLocal::class, AtencionLocal::class, MedicamentoLocal::class, TomaLocal::class,
         RetiroLocal::class, EnvioPendiente::class, Meta::class, FichaLocal::class],
-    version = 2, exportSchema = false,
+    version = 3, exportSchema = false,
 )
 abstract class BaseLocal : RoomDatabase() {
     abstract fun dao(): DaoLocal
@@ -151,6 +153,11 @@ abstract class BaseLocal : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `ficha` (`integranteId` TEXT NOT NULL, `json` TEXT NOT NULL, `reducida` TEXT, PRIMARY KEY(`integranteId`))")
             }
         }
+        val MIGRACION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `integrante` ADD COLUMN `ultimoContacto` INTEGER")
+            }
+        }
 
         /** Abre la base cifrada con SQLCipher. La clave se genera al azar y se guarda cifrada con el Keystore. */
         fun abrir(contexto: Context, cifrador: Cifrador): BaseLocal {
@@ -159,7 +166,7 @@ abstract class BaseLocal : RoomDatabase() {
             if (nueva) contexto.deleteDatabase(ARCHIVO) // sin la clave anterior el archivo ya no se puede leer
             return Room.databaseBuilder(contexto, BaseLocal::class.java, ARCHIVO)
                 .openHelperFactory(SupportOpenHelperFactory(clave))
-                .addMigrations(MIGRACION_1_2)
+                .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
                 .build()
         }
 

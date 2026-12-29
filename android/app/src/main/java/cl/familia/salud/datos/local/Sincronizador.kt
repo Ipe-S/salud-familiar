@@ -7,6 +7,7 @@ import cl.familia.salud.api.models.Atencion
 import cl.familia.salud.api.models.Cambios
 import cl.familia.salud.api.models.FichaEmergencia
 import cl.familia.salud.api.models.FichaEmergenciaReducida
+import cl.familia.salud.api.models.PreferenciasAvisos
 import cl.familia.salud.api.models.Retiro
 import cl.familia.salud.api.models.RetiroEncargado
 import cl.familia.salud.api.models.Tratamiento
@@ -39,6 +40,7 @@ class Sincronizador(
     private val baseUrl: String,
     private val cliente: OkHttpClient,
     private val ahora: () -> Long = System::currentTimeMillis,
+    private val alGuardarPreferencias: (PreferenciasAvisos) -> Unit = {},
 ) {
     private val dao = base.dao()
     private val json = Serializer.kotlinxSerializationJson
@@ -106,7 +108,11 @@ class Sincronizador(
             dao.vaciarCopia()
         }
         val ids = c.integrantes.map { it.id }
-        dao.guardarIntegrantes(c.integrantes.map { IntegranteLocal(it.id, it.nombre, it.parentesco, it.acceso) })
+        dao.guardarIntegrantes(c.integrantes.map {
+            IntegranteLocal(it.id, it.nombre, it.parentesco, it.acceso, it.ultimoContacto?.toInstant()?.toEpochMilli())
+        })
+        dao.guardarMeta(Meta(PREFERENCIAS, json.encodeToString(c.preferencias)))
+        alGuardarPreferencias(c.preferencias)
         dao.conservarSolo(ids)
         dao.guardarAtenciones(c.atenciones.map { it.local() })
         if (c.atencionesOcultas.isNotEmpty()) dao.quitarAtenciones(c.atencionesOcultas)
@@ -136,6 +142,7 @@ class Sincronizador(
     companion object {
         const val CURSOR = "cursor"
         const val ULTIMA = "ultima_sincronizacion"
+        const val PREFERENCIAS = "preferencias_avisos"
         private val JSON = "application/json".toMediaType()
 
         fun atencion(local: AtencionLocal): Atencion = Serializer.kotlinxSerializationJson.decodeFromString(local.json)

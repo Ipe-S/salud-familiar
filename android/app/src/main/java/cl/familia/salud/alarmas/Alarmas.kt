@@ -93,6 +93,7 @@ fun crearCanales(contexto: Context) {
         lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
     }
     contexto.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
+    crearCanalSilencio(contexto)
 }
 
 /** Suena aunque no haya red: todo lo necesario viaja en el intent de la alarma. */
@@ -100,6 +101,7 @@ class ReceptorAlarma : BroadcastReceiver() {
     override fun onReceive(contexto: Context, intent: Intent) {
         val toma = intent.getStringExtra(EXTRA_TOMA) ?: return
         crearCanales(contexto)
+        val canal = if (Silencio.leer(contexto).silenciarToma(Instant.now())) CANAL_TOMAS_SILENCIO else CANAL_TOMAS
         fun accion(nombre: String, etiqueta: String) = NotificationCompat.Action(0, etiqueta,
             PendingIntent.getBroadcast(contexto, (toma + nombre).hashCode(),
                 Intent(contexto, ReceptorAccion::class.java).setAction(nombre).putExtras(intent),
@@ -108,7 +110,7 @@ class ReceptorAlarma : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE)
         val publica = NotificationCompat.Builder(contexto, CANAL_TOMAS)
             .setSmallIcon(R.drawable.ic_aviso).setContentTitle(TEXTO_GENERICO).build()
-        val notificacion = NotificationCompat.Builder(contexto, CANAL_TOMAS)
+        val notificacion = NotificationCompat.Builder(contexto, canal)
             .setSmallIcon(R.drawable.ic_aviso)
             .setContentTitle(intent.getStringExtra(EXTRA_TITULO))
             .setContentText(intent.getStringExtra(EXTRA_DETALLE))

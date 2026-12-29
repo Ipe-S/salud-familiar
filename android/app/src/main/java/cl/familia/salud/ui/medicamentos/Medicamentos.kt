@@ -46,6 +46,7 @@ object TextosMedicamentos {
 }
 
 private val HORA = DateTimeFormatter.ofPattern("HH:mm")
+private val DIA_HORA = DateTimeFormatter.ofPattern("dd-MM HH:mm")
 
 fun tomasDeHoy(t: Tratamiento, ahora: Instant = Instant.now()): List<TomaPrevista> {
     val zona = ZoneId.of(t.zonaHoraria)
@@ -74,6 +75,7 @@ fun PantallaMedicamentos(
     registrar: suspend (medicamento: String, toma: String, estado: String) -> Unit,
     nuevo: () -> Unit,
     volver: () -> Unit,
+    ultimoContacto: Long? = null,
 ) {
     val locales by dao.medicamentos(integranteId).collectAsState(emptyList())
     var version by remember { mutableIntStateOf(0) }
@@ -82,6 +84,10 @@ fun PantallaMedicamentos(
     Pantalla {
         BotonVolver(volver)
         Titulo("Medicamentos de $nombre")
+        ultimoContacto?.let {
+            Text("Último contacto del teléfono de $nombre: " + java.time.Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(DIA_HORA),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (puedeGestionar) BotonPrincipal("Agregar un tratamiento", nuevo)
         if (locales.isEmpty()) Text("No hay medicamentos activos registrados.")
         locales.map(Sincronizador::tratamiento).forEach { t ->

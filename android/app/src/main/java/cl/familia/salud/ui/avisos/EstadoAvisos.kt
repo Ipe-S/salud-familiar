@@ -63,7 +63,10 @@ fun AdvertenciaPermisos(abrir: () -> Unit) {
 }
 
 @Composable
-fun PantallaEstadoAvisos(volver: () -> Unit) {
+fun PantallaEstadoAvisos(
+    volver: () -> Unit,
+    preferencias: (@Composable () -> Unit)? = null,
+) {
     val contexto = LocalContext.current
     var revision by remember { mutableIntStateOf(0) }
     var prueba by remember { mutableStateOf<String?>(null) }
@@ -94,6 +97,7 @@ fun PantallaEstadoAvisos(volver: () -> Unit) {
             prueba = "Listo. Bloquea el teléfono y espera un minuto."
         })
         prueba?.let { Text(it) }
+        preferencias?.invoke()
     }
 }
 

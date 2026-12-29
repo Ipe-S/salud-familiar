@@ -38,7 +38,8 @@ private fun integrante(id: String, nombre: String) = """{"id":"$id","nombre":"$n
 private fun cambios(completa: Boolean, integrantes: List<String>, atenciones: List<String>, ocultas: List<String> = emptyList()) =
     """{"cursor":"2026-03-01T11:58:00Z","completa":$completa,"integrantes":[${integrantes.joinToString()}],
  "atenciones":[${atenciones.joinToString()}],"atenciones_ocultas":[${ocultas.joinToString { "\"$it\"" }}],
- "medicamentos":[],"tomas":[],"retiros":[],"retiros_encargado":[],"fichas":[],"fichas_pantalla_bloqueada":[]}"""
+ "medicamentos":[],"tomas":[],"retiros":[],"retiros_encargado":[],"fichas":[],"fichas_pantalla_bloqueada":[],
+ "preferencias":{"silencio_desde":null,"silencio_hasta":null,"zona_horaria":"America/Santiago","criticos_en_silencio":true,"tipos_desactivados":[]}}"""
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])

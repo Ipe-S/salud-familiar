@@ -37,6 +37,7 @@ import cl.familia.salud.ui.agenda.PantallaAtencion
 import cl.familia.salud.ui.agenda.PantallaNuevaAtencion
 import cl.familia.salud.ui.avisos.AdvertenciaPermisos
 import cl.familia.salud.ui.avisos.PantallaEstadoAvisos
+import cl.familia.salud.ui.avisos.SeccionPreferencias
 import cl.familia.salud.ui.emergencia.PantallaFichaEmergencia
 import cl.familia.salud.ui.familia.PantallaDispositivos
 import cl.familia.salud.ui.familia.PantallaFamilia
@@ -108,7 +109,13 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                         encolar(envio.metodo, envio.ruta, cuerpo, envio.descripcion)
                     }, { c.sincronizar() }) { nav.popBackStack() }
                 }
-                composable("avisos") { PantallaEstadoAvisos { nav.popBackStack() } }
+                composable("avisos") {
+                    PantallaEstadoAvisos({ nav.popBackStack() }) {
+                        SeccionPreferencias({ llamar { repo.avisos.verPreferenciasAvisos() } }, { p ->
+                            llamar { repo.avisos.guardarPreferenciasAvisos(p) }.also { if (it is cl.familia.salud.datos.Resultado.Ok) c.sincronizar() }
+                        })
+                    }
+                }
                 rutasDocumentos(nav, c, { integrantes }, { documentoAbierto }, { documentoAbierto = it })
                 composable("emergencia/{id}", arguments = ID) { e ->
                     PantallaFichaEmergencia(dao, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
@@ -132,7 +139,7 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     val i = integrantes.firstOrNull { it.id == id }
                     PantallaMedicamentos(dao, id, i?.nombre.orEmpty(), i?.acceso == "gestionar",
                         { med, toma, estado -> c.tomas.registrar(id, med, toma, estado, null); TrabajoSincronizacion.ahora(contexto) },
-                        { nav.navigate("nuevo-tratamiento/$id") }) { nav.popBackStack() }
+                        { nav.navigate("nuevo-tratamiento/$id") }, { nav.popBackStack() }, i?.ultimoContacto)
                 }
                 composable("nuevo-tratamiento/{id}", arguments = ID) { e ->
                     val id = UUID.fromString(e.arguments?.getString("id"))
