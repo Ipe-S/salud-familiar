@@ -106,6 +106,7 @@ def mover_stock(db: Session, cuenta: Account, med: Medication, tipo: str, cantid
         raise ValueError("Indica una cantidad mayor que cero.")
     mov = StockMovement(id=uuid.uuid4(), medication_id=med.id, kind=tipo, quantity=cantidad, note=nota,
                         occurred_at=clock.now(), created_by=cuenta.id)
+    med.updated_at = clock.now()
     db.add(mov)
     db.commit()
     return mov
@@ -148,6 +149,7 @@ def _registrar(db: Session, cuenta: Account, med: Medication, toma_id: str, cuan
         toma.updated_at = t
     if estado == "tomada":
         _descontar(db, cuenta, med, toma)
+        med.updated_at = t
     db.commit()
     return toma, creada
 

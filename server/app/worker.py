@@ -12,6 +12,7 @@ from app.cuentas import servicio
 from app.db import get_engine, ping
 from app.familia import permisos
 from app.registro import configurar_registro
+from app.sincronizacion import idempotencia
 
 log = logging.getLogger("worker")
 INTERVAL_SECONDS = 30
@@ -51,6 +52,7 @@ def main() -> None:
             _tarea("enviar_push", lambda db: outbox.entregar(db, enviador))
             if vuelta % CLEANUP_EVERY == 0:
                 _tarea("limpieza", servicio.cleanup)
+                _tarea("idempotencia", idempotencia.limpiar)
                 _tarea("mayoria_de_edad", permisos.revisar_mayoria)
                 _tarea("respaldos", respaldos.revisar)
                 _tarea("avisos_de_retiros", retiros_avisos.revisar)

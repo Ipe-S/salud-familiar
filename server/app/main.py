@@ -6,19 +6,24 @@ from fastapi.responses import JSONResponse
 from app.atenciones.rutas import router as atenciones
 from app.medicamentos.rutas import router as medicamentos
 from app.retiros.rutas import router as retiros
+from app.sincronizacion.rutas import router as sincronizacion
 from app.cuentas.rutas import router as cuentas
 from app.db import ping
 from app.familia.rutas_familia import router as familia
 from app.familia.rutas_integrantes import router as integrantes
 from app.familia.rutas_salud import router as salud
 from app.registro import configurar_registro
+from app.sincronizacion import idempotencia
 
 configurar_registro()
 log = logging.getLogger("app")
 
 app = FastAPI(title="Salud Familiar", version="0.1.0", generate_unique_id_function=lambda route: route.name)
-for router in (cuentas, integrantes, salud, familia, atenciones, medicamentos, retiros):
+for router in (cuentas, integrantes, salud, familia, atenciones, medicamentos, retiros, sincronizacion):
     app.include_router(router)
+
+
+app.middleware("http")(idempotencia.middleware)
 
 
 @app.middleware("http")

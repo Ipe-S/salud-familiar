@@ -42,6 +42,7 @@ TABLAS = {
     "pickup_item",
     "contact_channel",
     "notification_outbox",
+    "idempotency_key",
 }
 
 

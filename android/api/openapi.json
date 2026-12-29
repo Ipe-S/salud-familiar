@@ -3919,6 +3919,61 @@
           }
         }
       }
+    },
+    "/sincronizacion": {
+      "get": {
+        "tags": [
+          "sincronización"
+        ],
+        "summary": "Cambios desde el último cursor (sin cursor: copia completa)",
+        "operationId": "sincronizar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cambios"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4785,6 +4840,81 @@
           "creado"
         ],
         "title": "Aviso"
+      },
+      "Cambios": {
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cursor"
+          },
+          "completa": {
+            "type": "boolean",
+            "title": "Completa"
+          },
+          "integrantes": {
+            "items": {
+              "$ref": "#/components/schemas/IntegranteLocal"
+            },
+            "type": "array",
+            "title": "Integrantes"
+          },
+          "atenciones": {
+            "items": {
+              "$ref": "#/components/schemas/Atencion"
+            },
+            "type": "array",
+            "title": "Atenciones"
+          },
+          "atenciones_ocultas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Atenciones Ocultas"
+          },
+          "medicamentos": {
+            "items": {
+              "$ref": "#/components/schemas/Tratamiento"
+            },
+            "type": "array",
+            "title": "Medicamentos"
+          },
+          "tomas": {
+            "items": {
+              "$ref": "#/components/schemas/TomaLocal"
+            },
+            "type": "array",
+            "title": "Tomas"
+          },
+          "retiros": {
+            "items": {
+              "$ref": "#/components/schemas/Retiro"
+            },
+            "type": "array",
+            "title": "Retiros"
+          },
+          "retiros_encargado": {
+            "items": {
+              "$ref": "#/components/schemas/RetiroEncargado"
+            },
+            "type": "array",
+            "title": "Retiros Encargado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cursor",
+          "completa",
+          "integrantes",
+          "atenciones",
+          "atenciones_ocultas",
+          "medicamentos",
+          "tomas",
+          "retiros",
+          "retiros_encargado"
+        ],
+        "title": "Cambios"
       },
       "Cantidad": {
         "properties": {
@@ -5932,6 +6062,34 @@
         },
         "type": "object",
         "title": "IntegranteCambios"
+      },
+      "IntegranteLocal": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "parentesco": {
+            "type": "string",
+            "title": "Parentesco"
+          },
+          "acceso": {
+            "type": "string",
+            "title": "Acceso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "parentesco",
+          "acceso"
+        ],
+        "title": "IntegranteLocal"
       },
       "IntegranteNuevo": {
         "properties": {
@@ -7385,6 +7543,85 @@
           "registrada"
         ],
         "title": "Toma"
+      },
+      "TomaLocal": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "prevista": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Prevista"
+          },
+          "estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "tomada",
+                  "pospuesta",
+                  "omitida"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado"
+          },
+          "pospuesta_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pospuesta Hasta"
+          },
+          "registrada_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registrada Por"
+          },
+          "registrada": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registrada"
+          },
+          "medicamento_id": {
+            "type": "string",
+            "title": "Medicamento Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "prevista",
+          "estado",
+          "pospuesta_hasta",
+          "registrada_por",
+          "registrada",
+          "medicamento_id"
+        ],
+        "title": "TomaLocal"
       },
       "Tratamiento": {
         "properties": {

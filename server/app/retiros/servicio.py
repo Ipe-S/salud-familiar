@@ -125,6 +125,7 @@ def registrar_resultado(db: Session, cuenta: Account, retiro: Pickup, estado: st
             db.add(mov)
             db.flush()
             item.stock_movement_id = mov.id
+            med.updated_at = t
     if estado == "parcial" and all(Decimal(i.received) == Decimal(i.expected) for i, _ in items(db, retiro)):
         estado = "completo"
     retiro.status, retiro.resolved_at = estado, t
