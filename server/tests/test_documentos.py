@@ -127,3 +127,15 @@ def test_papelera_recupera_con_vinculos_y_borra_al_vencer(client, db, reloj, doc
     assert servicio.purgar(db) == 1
     assert not any(p.is_file() for p in almacen_de_documentos.rglob("*"))
     assert client.post(f"{url}/{d['id']}/restaurar", headers=token(client, "hija.prueba")).status_code == 404
+
+
+def test_comando_que_verifica_todos_los_documentos(client, db, docs, almacen_de_documentos, capsys):
+    from app import cli
+
+    url, hija = docs
+    subir(client, url, hija, [("a.jpg", JPEG), ("b.jpg", JPEG2)])
+    assert cli.main(["verificar-documentos"]) == 0
+    assert "2 correctas, 0 dañadas" in capsys.readouterr().out
+    next(p for p in almacen_de_documentos.rglob("*") if p.is_file()).write_bytes(b"alterado")
+    assert cli.main(["verificar-documentos"]) == 1
+    assert "1 correctas, 1 dañadas" in capsys.readouterr().out

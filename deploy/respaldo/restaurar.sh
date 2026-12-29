@@ -60,6 +60,18 @@ if [[ -n "${DOCUMENTOS:-}" ]]; then
 else
   log "4/5 Sin carpeta de documentos configurada; se omite"
 fi
+if [[ -n "${CLAVES:-}" ]]; then
+  log "4/5 Recuperando las claves en $CLAVES"
+  mkdir -p "$CLAVES"
+  restic -v "$(ruta "$CLAVES"):/claves" -- restore latest --tag claves --target / || log "No hay snapshot de claves; se omite"
+  # Sin la clave de documentos los archivos restaurados no se pueden abrir.
+  if [[ -f "$CLAVES/documentos/documentos_clave.txt" && ! -f "$deploy/secrets/documentos_clave.txt" ]]; then
+    install -m 644 "$CLAVES/documentos/documentos_clave.txt" "$deploy/secrets/documentos_clave.txt"
+  fi
+fi
+if [[ -n "${DOCUMENTOS:-}" && -d "$DOCUMENTOS" ]]; then
+  chown -R 10001:10001 "$DOCUMENTOS" 2>/dev/null || true
+fi
 
 log "5/5 Iniciando la API y comparando conteos"
 "${compose[@]}" up -d --build --wait
@@ -70,6 +82,7 @@ echo "documentos $documentos" >> "$TEMPORAL/conteos-restaurados.txt"
 if diff <(tr -d '\r' < "$volcado/conteos.txt") <(tr -d '\r' < "$TEMPORAL/conteos-restaurados.txt"); then
   log "Restauración correcta: integrantes, registros y documentos coinciden con el respaldo."
   column -t "$TEMPORAL/conteos-restaurados.txt" 2>/dev/null || cat "$TEMPORAL/conteos-restaurados.txt"
+  "${compose[@]}" exec -T api python -m app.cli verificar-documentos
 else
   echo "Los conteos NO coinciden con el respaldo (arriba las diferencias: < respaldo, > restaurado)." >&2
   exit 1

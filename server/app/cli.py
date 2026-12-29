@@ -68,6 +68,25 @@ def _cargar_ges(db: Session, args: argparse.Namespace) -> None:
     print(f"Catálogo GES {v.version} cargado: {total} problemas" + ("" if args.sin_activar else ", ahora vigente") + ".")
 
 
+def _verificar_documentos(db: Session, args: argparse.Namespace) -> None:
+    """Descifra cada página y compara su huella. Se usa al restaurar y para revisar el almacén."""
+    from sqlalchemy import select
+
+    from app.documentos import almacen
+    from app.models import DocumentPage
+
+    correctas, danadas = 0, 0
+    for p in db.scalars(select(DocumentPage)):
+        try:
+            almacen.leer(p.document_id, p.number, p.storage_name, p.sha256)
+            correctas += 1
+        except almacen.ArchivoDanado:
+            danadas += 1
+    print(f"Páginas de documentos verificadas: {correctas} correctas, {danadas} dañadas o faltantes.")
+    if danadas:
+        raise ValueError("Hay documentos que no se pueden abrir: revisa la clave y la carpeta de documentos.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="Administración de cuentas.")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -101,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
     ges.add_argument("archivo", help="Archivo JSON con versión, decreto, fuente y problemas")
     ges.add_argument("--sin-activar", action="store_true", help="Cargarla sin reemplazar la vigente")
     ges.set_defaults(func=_cargar_ges)
+
+    verificar = sub.add_parser("verificar-documentos", help="Comprueba que cada documento se puede descifrar y no fue alterado.")
+    verificar.set_defaults(func=_verificar_documentos)
 
     args = parser.parse_args(argv)
     with Session(get_engine()) as db:

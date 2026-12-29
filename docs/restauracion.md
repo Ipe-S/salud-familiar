@@ -9,6 +9,7 @@ Objetivo: el servicio funcionando en un equipo limpio en **menos de 2 horas**, c
 | Contraseña de restic | Fuera del servidor (papel y gestor de contraseñas) |
 | Acceso al repositorio | Disco de respaldo, disco externo o credenciales de B2 |
 | Código del proyecto | `https://github.com/Ipe-S/salud-familiar` (o una copia local) |
+| Clave de documentos | En el respaldo de claves (`claves/documentos`). Sin ella los documentos restaurados no se pueden abrir |
 | Clave de firma de Android | En el respaldo de claves (solo para publicar versiones nuevas de la app) |
 
 ## Pasos
@@ -38,6 +39,7 @@ cd /mnt/datos/salud-familiar/repo/deploy/respaldo
 cp respaldo.env.ejemplo respaldo.env && chmod 600 respaldo.env
 # RESTIC_REPOSITORY: el disco de respaldo o el repositorio externo
 # RESTIC_PASSWORD_FILE: archivo con la contraseña de restic
+# DOCUMENTOS=/mnt/datos/salud-familiar/documentos y CLAVES=/mnt/datos/salud-familiar/claves
 sudo mkdir -p /root/.config/salud-familiar
 sudo nano /root/.config/salud-familiar/restic.pass   # pegar la contraseña
 sudo chmod 600 /root/.config/salud-familiar/restic.pass
@@ -53,7 +55,9 @@ Si el repositorio es B2, agrega `--env-file /root/.config/salud-familiar/b2.env`
 sudo ./restaurar.sh            # o: sudo ./restaurar.sh <id-de-snapshot>
 ```
 
-El script inicia PostgreSQL, recupera el último volcado, lo carga, recupera los documentos, inicia la API y compara la cantidad de filas de cada tabla y de documentos con la registrada al momento del respaldo. Debe terminar con **"Restauración correcta"**. Se niega a continuar si la base ya tiene tablas.
+El script inicia PostgreSQL, recupera el último volcado y lo carga, recupera los documentos cifrados y las claves (incluida la de documentos, que deja en `deploy/secrets/documentos_clave.txt`), inicia la API y compara la cantidad de filas de cada tabla y de documentos con la registrada al momento del respaldo. Debe terminar con **"Restauración correcta"** y con **"Páginas de documentos verificadas: N correctas, 0 dañadas"**: esa línea comprueba que cada documento restaurado se descifra y coincide con su huella. Se niega a continuar si la base ya tiene tablas.
+
+Para abrir un documento a mano: ingresa en `http://127.0.0.1:8090/docs` y usa `GET /integrantes/{id}/documentos/{documento}/paginas/1`.
 
 ### 5. Acceso desde los teléfonos (≈ 20 min)
 
