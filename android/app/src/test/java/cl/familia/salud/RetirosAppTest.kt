@@ -87,3 +87,14 @@ class RetirosAppTest {
         base.close()
     }
 }
+
+class RecetaTest {
+    @org.junit.Test
+    fun `la receta exige cantidades fechas y entregas validas`() {
+        val ok = cl.familia.salud.ui.retiros.cuerpoReceta("simple", "1-3-2030", "31-8-2030", "6", "cesfam", mapOf(MED to "60"))
+        org.junit.Assert.assertTrue(ok.getOrThrow().contains("\"entregas\":6") && ok.getOrThrow().contains("\"lugar_retiro\":\"cesfam\""))
+        org.junit.Assert.assertTrue(cl.familia.salud.ui.retiros.cuerpoReceta("simple", "1-3-2030", "1-2-2030", "6", null, mapOf(MED to "60")).isFailure)
+        org.junit.Assert.assertTrue(cl.familia.salud.ui.retiros.cuerpoReceta("simple", "1-3-2030", "31-8-2030", "6", null, emptyMap()).isFailure)
+        org.junit.Assert.assertTrue(cl.familia.salud.ui.retiros.cuerpoReceta("simple", "1-3-2030", "31-8-2030", "30", null, mapOf(MED to "60")).isFailure)
+    }
+}

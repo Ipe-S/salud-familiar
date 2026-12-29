@@ -49,6 +49,7 @@ import cl.familia.salud.ui.medicamentos.PantallaMedicamentos
 import cl.familia.salud.ui.medicamentos.PantallaNuevoTratamiento
 import cl.familia.salud.ui.pendientes.PantallaPendientes
 import cl.familia.salud.ui.retiros.PantallaRetiros
+import cl.familia.salud.ui.retiros.PantallaNuevaReceta
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -106,6 +107,12 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     }) { nav.popBackStack() }
                 }
                 composable("retiros") { PantallaRetiros(dao, ::encolar) }
+                composable("nueva-receta/{id}", arguments = ID) { e ->
+                    val id = e.arguments?.getString("id").orEmpty()
+                    PantallaNuevaReceta(dao, id, { cuerpo -> repo.archivos.pedirArchivo("/integrantes/$id/recetas", cuerpo).also { c.sincronizar() } }) {
+                        nav.popBackStack()
+                    }
+                }
                 composable("pendientes") {
                     PantallaPendientes(dao, { envio, cuerpo ->
                         dao.quitarEnvio(envio.id)
@@ -151,7 +158,8 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     val i = integrantes.firstOrNull { it.id == id }
                     PantallaMedicamentos(dao, id, i?.nombre.orEmpty(), i?.acceso == "gestionar",
                         { med, toma, estado -> c.tomas.registrar(id, med, toma, estado, null); TrabajoSincronizacion.ahora(contexto) },
-                        { nav.navigate("nuevo-tratamiento/$id") }, { nav.popBackStack() }, i?.ultimoContacto)
+                        { nav.navigate("nuevo-tratamiento/$id") }, { nav.popBackStack() }, i?.ultimoContacto,
+                        { nav.navigate("nueva-receta/$id") })
                 }
                 composable("nuevo-tratamiento/{id}", arguments = ID) { e ->
                     val id = UUID.fromString(e.arguments?.getString("id"))

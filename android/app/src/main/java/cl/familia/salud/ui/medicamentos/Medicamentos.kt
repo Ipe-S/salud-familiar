@@ -76,6 +76,7 @@ fun PantallaMedicamentos(
     nuevo: () -> Unit,
     volver: () -> Unit,
     ultimoContacto: Long? = null,
+    nuevaReceta: (() -> Unit)? = null,
 ) {
     val locales by dao.medicamentos(integranteId).collectAsState(emptyList())
     var version by remember { mutableIntStateOf(0) }
@@ -89,6 +90,7 @@ fun PantallaMedicamentos(
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (puedeGestionar) BotonPrincipal("Agregar un tratamiento", nuevo)
+        if (puedeGestionar) nuevaReceta?.let { BotonSecundario("Registrar una receta", it) }
         if (locales.isEmpty()) Text("No hay medicamentos activos registrados.")
         locales.map(Sincronizador::tratamiento).forEach { t ->
             val registros by produceState(emptyMap<String, TomaLocal>(), t.id, version) {
