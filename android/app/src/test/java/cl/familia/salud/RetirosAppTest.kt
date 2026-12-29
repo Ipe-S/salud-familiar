@@ -121,3 +121,12 @@ class SerieEnAtencionTest {
         org.junit.Assert.assertFalse(control.cuerpo.contains("serie_id"))
     }
 }
+
+class AcompananteTest {
+    @org.junit.Test
+    fun `asignar quitar y forzar el acompanante`() {
+        org.junit.Assert.assertEquals("""{"cuenta_id":"c-1","forzar":false}""", cl.familia.salud.ui.agenda.cuerpoAcompanante("c-1", false))
+        org.junit.Assert.assertEquals("""{"cuenta_id":null,"forzar":false}""", cl.familia.salud.ui.agenda.cuerpoAcompanante(null, false))
+        org.junit.Assert.assertEquals("""{"cuenta_id":"c-1","forzar":true}""", cl.familia.salud.ui.agenda.cuerpoAcompanante("c-1", true))
+    }
+}

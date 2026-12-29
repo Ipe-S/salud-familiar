@@ -54,6 +54,10 @@ class Archivos(private val baseUrl: String, private val cliente: OkHttpClient) {
 
     suspend fun descargar(ruta: String) = ejecutar(Request.Builder().url(url(ruta)).get().build())
 
+    /** PUT o POST con JSON; un 409 llega como Error con el mensaje del servidor (por ejemplo, un choque de horario). */
+    suspend fun enviarJson(metodo: String, ruta: String, cuerpoJson: String) =
+        ejecutar(Request.Builder().url(url(ruta)).method(metodo, cuerpoJson.toRequestBody("application/json".toMediaType())).build())
+
     suspend fun pedirArchivo(ruta: String, cuerpoJson: String) =
         ejecutar(Request.Builder().url(url(ruta)).post(cuerpoJson.toRequestBody("application/json".toMediaType())).build())
 }

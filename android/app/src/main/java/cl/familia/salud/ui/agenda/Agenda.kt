@@ -146,6 +146,7 @@ fun PantallaAtencion(
     accion: suspend (metodo: String, ruta: String, cuerpo: String?, descripcion: String) -> Unit,
     volver: () -> Unit,
     esTitular: Boolean = false,
+    elegirAcompanante: (@Composable (Atencion) -> Unit)? = null,
 ) {
     val alcance = rememberCoroutineScope()
     var aviso by remember { mutableStateOf<String?>(null) }
@@ -182,6 +183,7 @@ fun PantallaAtencion(
                 enviar("POST", "$base/estado", """{"estado":"confirmada"}""", "Confirmar atención", "Listo. Se enviará al servidor.")
             })
         }
+        if (puedeGestionar) elegirAcompanante?.invoke(a)
         if (puedeGestionar) AccionesAtencion(a) { m, r, c, d -> enviar(m, r, c, d, "Listo. Se enviará al servidor.") }
         if (esTitular) {
             Text(if (a.privado) "Privada: solo la ves tú." else "La ven quienes tienen acceso a tu información.")

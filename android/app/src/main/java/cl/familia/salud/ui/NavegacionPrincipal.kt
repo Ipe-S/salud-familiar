@@ -36,6 +36,8 @@ import cl.familia.salud.ui.agenda.PantallaAgenda
 import cl.familia.salud.ui.agenda.PantallaAtencion
 import cl.familia.salud.ui.agenda.PantallaNuevaAtencion
 import cl.familia.salud.ui.agenda.PantallaSeries
+import cl.familia.salud.ui.agenda.ElegirAcompanante
+import kotlinx.coroutines.launch
 import cl.familia.salud.ui.agenda.textoSerie
 import cl.familia.salud.ui.avisos.AdvertenciaPermisos
 import cl.familia.salud.ui.avisos.PantallaEstadoAvisos
@@ -69,6 +71,7 @@ fun textoResultado(r: ResultadoSincronizacion): String? = when (r) {
 fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
     val nav = rememberNavController()
     val repo = c.repositorio
+    val alcanceNav = androidx.compose.runtime.rememberCoroutineScope()
     val dao = c.base.dao()
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
@@ -105,7 +108,11 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                         value = dao.atenciones().firstOrNull { it.id == id }
                     }
                     val gestiona = integrantes.any { it.id == local?.integranteId && it.acceso == "gestionar" }
-                    PantallaAtencion(local, gestiona, ::encolar, { nav.popBackStack() }, local?.integranteId == miIntegrante)
+                    PantallaAtencion(local, gestiona, ::encolar, { nav.popBackStack() }, local?.integranteId == miIntegrante) { a ->
+                        ElegirAcompanante(a, { llamar { repo.familia.cuentasFamilia() } }, { cuerpo ->
+                            repo.archivos.enviarJson("PUT", "/integrantes/${a.integranteId}/atenciones/${a.id}/acompanante", cuerpo)
+                        }) { alcanceNav.launch { c.sincronizar() } }
+                    }
                 }
                 composable("nueva-atencion") {
                     PantallaNuevaAtencion(integrantes, { n ->
