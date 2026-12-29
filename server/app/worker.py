@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app import respaldos
 from app.atenciones import recordatorios
+from app.retiros import avisos as retiros_avisos
 from app.cuentas import servicio
 from app.db import get_engine, ping
 from app.familia import permisos
@@ -46,6 +47,7 @@ def main() -> None:
                 _tarea("limpieza", servicio.cleanup)
                 _tarea("mayoria_de_edad", permisos.revisar_mayoria)
                 _tarea("respaldos", respaldos.revisar)
+                _tarea("avisos_de_retiros", retiros_avisos.revisar)
         vuelta += 1
         for _ in range(INTERVAL_SECONDS):
             if stopping:

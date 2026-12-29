@@ -17,9 +17,9 @@
 
 ## 3. Recetas y retiros
 
-- [ ] 3.1 Implementar recetas, entregas y retiros; verificar resultados completo, parcial, sin stock y no realizado
-- [ ] 3.2 Implementar acceso limitado del encargado; verificar que no puede abrir la ficha completa
-- [ ] 3.3 Cargar el catálogo inicial de contactos con fuente y fecha; verificar cada teléfono en su sitio oficial
+- [x] 3.1 Implementar recetas, entregas y retiros; verificar resultados completo, parcial, sin stock y no realizado
+- [x] 3.2 Implementar acceso limitado del encargado; verificar que no puede abrir la ficha completa
+- [x] 3.3 Cargar el catálogo inicial de contactos con fuente y fecha; verificar cada teléfono en su sitio oficial
 
 ## 4. Sincronización
 

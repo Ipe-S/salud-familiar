@@ -36,6 +36,11 @@ TABLAS = {
     "medication_version",
     "dose",
     "stock_movement",
+    "prescription",
+    "prescription_item",
+    "pickup",
+    "pickup_item",
+    "contact_channel",
 }
 
 

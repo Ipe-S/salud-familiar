@@ -445,3 +445,92 @@ class StockMovement(Base):
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = created_at()
+
+
+PRESCRIPTION_KINDS = ("simple", "retenida", "cheque", "otra")
+PICKUP_PLACES = ("cesfam", "hospital", "farmacia_comunal", "farmacia_privada", "punto_retiro", "despacho")
+PICKUP_STATUSES = ("programado", "completo", "parcial", "sin_stock", "no_realizado")
+
+
+class Prescription(Base):
+    __tablename__ = "prescription"
+    __table_args__ = (
+        CheckConstraint(f"kind IN {PRESCRIPTION_KINDS}", name="kind"),
+        CheckConstraint("deliveries > 0", name="deliveries"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text, server_default="simple")
+    issued_on: Mapped[date] = mapped_column(Date)
+    expires_on: Mapped[date] = mapped_column(Date)
+    center_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("health_center.id", ondelete="SET NULL"))
+    deliveries: Mapped[int] = mapped_column(Integer, server_default=text("1"))
+    notes: Mapped[str | None] = mapped_column(Text)
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = created_at()
+
+
+class PrescriptionItem(Base):
+    __tablename__ = "prescription_item"
+
+    prescription_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("prescription.id", ondelete="CASCADE"), primary_key=True)
+    medication_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("medication.id", ondelete="CASCADE"), primary_key=True)
+    quantity_per_delivery: Mapped[float] = mapped_column(Numeric(10, 2))
+
+
+class Pickup(Base):
+    __tablename__ = "pickup"
+    __table_args__ = (
+        CheckConstraint(f"place IN {PICKUP_PLACES}", name="place"),
+        CheckConstraint(f"status IN {PICKUP_STATUSES}", name="status"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    prescription_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("prescription.id", ondelete="CASCADE"), index=True)
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    number: Mapped[int] = mapped_column(Integer)
+    scheduled_on: Mapped[date] = mapped_column(Date, index=True)
+    time_window: Mapped[str | None] = mapped_column(Text)
+    place: Mapped[str] = mapped_column(Text)
+    center_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("health_center.id", ondelete="SET NULL"))
+    responsible_account_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("account.id", ondelete="SET NULL"), index=True)
+    to_bring: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="programado")
+    follow_up_on: Mapped[date | None] = mapped_column(Date)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = created_at()
+
+
+class PickupItem(Base):
+    __tablename__ = "pickup_item"
+
+    pickup_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pickup.id", ondelete="CASCADE"), primary_key=True)
+    medication_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("medication.id", ondelete="CASCADE"), primary_key=True)
+    expected: Mapped[float] = mapped_column(Numeric(10, 2))
+    received: Mapped[float | None] = mapped_column(Numeric(10, 2))
+    stock_movement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("stock_movement.id", ondelete="SET NULL"))
+
+
+CONTACT_KINDS = ("orientacion", "reclamo", "urgencia", "otro")
+
+
+class ContactChannel(Base):
+    """Teléfonos y canales de orientación o reclamo. Editable; cada dato lleva su fuente y fecha de revisión."""
+
+    __tablename__ = "contact_channel"
+    __table_args__ = (CheckConstraint(f"kind IN {CONTACT_KINDS}", name="kind"),)
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    name: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text)
+    phone: Mapped[str | None] = mapped_column(Text)
+    url: Mapped[str | None] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    source_url: Mapped[str] = mapped_column(Text)
+    reviewed_on: Mapped[date] = mapped_column(Date)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

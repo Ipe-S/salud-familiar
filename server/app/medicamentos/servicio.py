@@ -85,7 +85,7 @@ def stock(db: Session, med: Medication) -> Decimal:
     signo = case((StockMovement.kind.in_(("toma", "perdida")), -1), else_=1)
     total = db.scalar(select(func.coalesce(func.sum(StockMovement.quantity * signo), 0))
                       .where(StockMovement.medication_id == med.id))
-    return Decimal(total)
+    return Decimal(total).quantize(Decimal("0.01"))
 
 
 def dias_restantes(med: Medication, cantidad: Decimal) -> int | None:

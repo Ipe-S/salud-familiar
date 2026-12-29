@@ -631,7 +631,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Resultado"
+                  "$ref": "#/components/schemas/Resultado-Output"
                 }
               }
             }
@@ -3301,6 +3301,568 @@
           }
         }
       }
+    },
+    "/integrantes/{integrante_id}/recetas": {
+      "get": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Recetas del integrante",
+        "operationId": "recetas",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Receta"
+                  },
+                  "title": "Response Recetas"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Registrar una receta y proponer sus retiros",
+        "operationId": "crear_receta",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecetaNueva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/retiros": {
+      "get": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Retiros del integrante, con pendientes",
+        "operationId": "retiros",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Retiro"
+                  },
+                  "title": "Response Retiros"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/retiros/{retiro_id}": {
+      "patch": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Ajustar fecha, lugar o encargado",
+        "operationId": "modificar_retiro",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "retiro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Retiro Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetiroCambios"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/retiros/{retiro_id}/resultado": {
+      "post": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Registrar el resultado del retiro",
+        "operationId": "resultado",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "retiro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Retiro Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Resultado-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Retiro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/retiros/asignados": {
+      "get": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Retiros que me tocan como encargado",
+        "operationId": "asignados",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RetiroEncargado"
+                  },
+                  "type": "array",
+                  "title": "Response Asignados"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/retiros/{retiro_id}": {
+      "get": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Lo necesario para hacer un retiro (encargado)",
+        "operationId": "ver_como_encargado",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "retiro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Retiro Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetiroEncargado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/retiros/{retiro_id}/resultado": {
+      "post": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "El encargado registra cómo le fue",
+        "operationId": "resultado_encargado",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "retiro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Retiro Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Resultado-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetiroEncargado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contactos": {
+      "get": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Teléfonos de orientación, reclamo y urgencia",
+        "operationId": "contactos",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Contacto"
+                  },
+                  "type": "array",
+                  "title": "Response Contactos"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Agregar un contacto (administrador)",
+        "operationId": "crear_contacto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactoDatos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contacto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/contactos/{contacto_id}": {
+      "put": {
+        "tags": [
+          "recetas y retiros"
+        ],
+        "summary": "Actualizar un contacto tras revisarlo (administrador)",
+        "operationId": "actualizar_contacto",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "contacto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Contacto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactoDatos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contacto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4168,6 +4730,34 @@
         ],
         "title": "Aviso"
       },
+      "Cantidad": {
+        "properties": {
+          "medicamento_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Medicamento Id"
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cantidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicamento_id",
+          "cantidad"
+        ],
+        "title": "Cantidad"
+      },
       "Centro": {
         "properties": {
           "nombre": {
@@ -4355,6 +4945,43 @@
         ],
         "title": "CentroNuevo"
       },
+      "CentroRetiro": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "direccion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direccion"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "direccion",
+          "telefono"
+        ],
+        "title": "CentroRetiro"
+      },
       "Cerrada": {
         "properties": {
           "atencion": {
@@ -4494,6 +5121,168 @@
           "codigo"
         ],
         "title": "Confirmacion"
+      },
+      "Contacto": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "orientacion",
+              "reclamo",
+              "urgencia",
+              "otro"
+            ],
+            "title": "Tipo"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "fuente": {
+            "type": "string",
+            "title": "Fuente"
+          },
+          "revisado": {
+            "type": "string",
+            "format": "date",
+            "title": "Revisado"
+          },
+          "desactualizado": {
+            "type": "boolean",
+            "title": "Desactualizado",
+            "description": "Más de 12 meses sin revisión: puede estar desactualizado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "tipo",
+          "telefono",
+          "url",
+          "descripcion",
+          "fuente",
+          "revisado",
+          "desactualizado"
+        ],
+        "title": "Contacto"
+      },
+      "ContactoDatos": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "orientacion",
+              "reclamo",
+              "urgencia",
+              "otro"
+            ],
+            "title": "Tipo"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "fuente": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Fuente",
+            "description": "Página oficial donde se verificó el dato"
+          },
+          "revisado": {
+            "type": "string",
+            "format": "date",
+            "title": "Revisado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "tipo",
+          "fuente",
+          "revisado"
+        ],
+        "title": "ContactoDatos"
       },
       "CuentaActual": {
         "properties": {
@@ -5185,6 +5974,42 @@
         ],
         "title": "InvitacionUso"
       },
+      "ItemRetiro": {
+        "properties": {
+          "medicamento_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Medicamento Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "esperado": {
+            "type": "string",
+            "title": "Esperado"
+          },
+          "recibido": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recibido"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicamento_id",
+          "nombre",
+          "esperado",
+          "recibido"
+        ],
+        "title": "ItemRetiro"
+      },
       "MovimientoNuevo": {
         "properties": {
           "tipo": {
@@ -5248,6 +6073,42 @@
           "tipo"
         ],
         "title": "MovimientoNuevo"
+      },
+      "Pendiente": {
+        "properties": {
+          "medicamento_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Medicamento Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "cantidad": {
+            "type": "string",
+            "title": "Cantidad"
+          },
+          "dias_stock_en_casa": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Stock En Casa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicamento_id",
+          "nombre",
+          "cantidad",
+          "dias_stock_en_casa"
+        ],
+        "title": "Pendiente"
       },
       "Permiso": {
         "properties": {
@@ -5491,6 +6352,205 @@
         ],
         "title": "Privacidad"
       },
+      "Receta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "retenida",
+              "cheque",
+              "otra"
+            ],
+            "title": "Tipo"
+          },
+          "emitida": {
+            "type": "string",
+            "format": "date",
+            "title": "Emitida"
+          },
+          "vence": {
+            "type": "string",
+            "format": "date",
+            "title": "Vence"
+          },
+          "centro_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centro Id"
+          },
+          "entregas": {
+            "type": "integer",
+            "title": "Entregas"
+          },
+          "notas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas"
+          },
+          "medicamentos": {
+            "items": {
+              "$ref": "#/components/schemas/ItemRetiro"
+            },
+            "type": "array",
+            "title": "Medicamentos"
+          },
+          "retiros": {
+            "items": {
+              "$ref": "#/components/schemas/Retiro"
+            },
+            "type": "array",
+            "title": "Retiros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "emitida",
+          "vence",
+          "centro_id",
+          "entregas",
+          "notas",
+          "medicamentos",
+          "retiros"
+        ],
+        "title": "Receta"
+      },
+      "RecetaNueva": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "retenida",
+              "cheque",
+              "otra"
+            ],
+            "title": "Tipo",
+            "default": "simple"
+          },
+          "emitida": {
+            "type": "string",
+            "format": "date",
+            "title": "Emitida"
+          },
+          "vence": {
+            "type": "string",
+            "format": "date",
+            "title": "Vence"
+          },
+          "centro_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centro Id"
+          },
+          "entregas": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Entregas",
+            "default": 1
+          },
+          "notas": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas"
+          },
+          "medicamentos": {
+            "items": {
+              "$ref": "#/components/schemas/Cantidad"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Medicamentos",
+            "description": "Cantidad por entrega de cada medicamento"
+          },
+          "lugar_retiro": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cesfam",
+                  "hospital",
+                  "farmacia_comunal",
+                  "farmacia_privada",
+                  "punto_retiro",
+                  "despacho"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lugar Retiro",
+            "description": "Si se indica, se proponen las fechas de retiro (una por mes)"
+          },
+          "centro_retiro_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centro Retiro Id"
+          },
+          "encargado_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encargado Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "emitida",
+          "vence",
+          "medicamentos"
+        ],
+        "title": "RecetaNueva"
+      },
       "RegistroToma": {
         "properties": {
           "estado": {
@@ -5537,7 +6597,47 @@
         ],
         "title": "Renovacion"
       },
-      "Resultado": {
+      "Resultado-Input": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "completo",
+              "parcial",
+              "sin_stock",
+              "no_realizado"
+            ],
+            "title": "Estado"
+          },
+          "recibidos": {
+            "items": {
+              "$ref": "#/components/schemas/Cantidad"
+            },
+            "type": "array",
+            "title": "Recibidos",
+            "default": []
+          },
+          "seguimiento": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seguimiento",
+            "description": "Fecha para volver a consultar lo pendiente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "Resultado"
+      },
+      "Resultado-Output": {
         "properties": {
           "aviso": {
             "type": "string",
@@ -5562,6 +6662,361 @@
           "resumen"
         ],
         "title": "Resumen"
+      },
+      "Retiro": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "receta_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Receta Id"
+          },
+          "integrante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Integrante Id"
+          },
+          "numero": {
+            "type": "integer",
+            "title": "Numero"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "ventana": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ventana"
+          },
+          "lugar": {
+            "type": "string",
+            "enum": [
+              "cesfam",
+              "hospital",
+              "farmacia_comunal",
+              "farmacia_privada",
+              "punto_retiro",
+              "despacho"
+            ],
+            "title": "Lugar"
+          },
+          "centro_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centro Id"
+          },
+          "encargado_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encargado Id"
+          },
+          "encargado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encargado"
+          },
+          "llevar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llevar"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "programado",
+              "completo",
+              "parcial",
+              "sin_stock",
+              "no_realizado"
+            ],
+            "title": "Estado"
+          },
+          "seguimiento": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seguimiento"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemRetiro"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "pendientes": {
+            "items": {
+              "$ref": "#/components/schemas/Pendiente"
+            },
+            "type": "array",
+            "title": "Pendientes"
+          },
+          "contactos": {
+            "items": {
+              "$ref": "#/components/schemas/Contacto"
+            },
+            "type": "array",
+            "title": "Contactos",
+            "description": "Para reclamar u orientarse cuando el centro no tiene stock"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "receta_id",
+          "integrante_id",
+          "numero",
+          "fecha",
+          "ventana",
+          "lugar",
+          "centro_id",
+          "encargado_id",
+          "encargado",
+          "llevar",
+          "estado",
+          "seguimiento",
+          "items",
+          "pendientes",
+          "contactos",
+          "version"
+        ],
+        "title": "Retiro"
+      },
+      "RetiroCambios": {
+        "properties": {
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          },
+          "ventana": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ventana",
+            "description": "Por ejemplo: 08:00 a 12:00"
+          },
+          "lugar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cesfam",
+                  "hospital",
+                  "farmacia_comunal",
+                  "farmacia_privada",
+                  "punto_retiro",
+                  "despacho"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lugar"
+          },
+          "centro_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centro Id"
+          },
+          "encargado_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encargado Id"
+          },
+          "llevar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llevar",
+            "description": "Documentos o elementos por llevar"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "RetiroCambios"
+      },
+      "RetiroEncargado": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "integrante": {
+            "type": "string",
+            "title": "Integrante"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "ventana": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ventana"
+          },
+          "lugar": {
+            "type": "string",
+            "enum": [
+              "cesfam",
+              "hospital",
+              "farmacia_comunal",
+              "farmacia_privada",
+              "punto_retiro",
+              "despacho"
+            ],
+            "title": "Lugar"
+          },
+          "centro": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CentroRetiro"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "medicamentos": {
+            "items": {
+              "$ref": "#/components/schemas/ItemRetiro"
+            },
+            "type": "array",
+            "title": "Medicamentos"
+          },
+          "llevar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llevar"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "programado",
+              "completo",
+              "parcial",
+              "sin_stock",
+              "no_realizado"
+            ],
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "integrante",
+          "fecha",
+          "ventana",
+          "lugar",
+          "centro",
+          "medicamentos",
+          "llevar",
+          "estado"
+        ],
+        "title": "RetiroEncargado",
+        "description": "Lo que ve quien retira: sin acceso al resto de la ficha."
       },
       "Seguro": {
         "properties": {

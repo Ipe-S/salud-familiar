@@ -19,6 +19,7 @@ from app.familia.autorizacion import puede_administrar_permisos
 from app.familia.rutas_integrantes import ERRORES, error
 from app.atenciones import servicio as atenciones_servicio
 from app.atenciones import textos as atenciones_textos
+from app.retiros import avisos as retiros_avisos
 from app.familia import servicio as familia_servicio
 from app.familia.autorizacion import authorize
 from app.models import Account, AuditEvent, CareEvent, HealthCenter, Member
@@ -129,6 +130,10 @@ def _mensaje(db: Session, cuenta: Account, n, m: Member | None) -> str:
             return "Hay un aviso familiar."
         centro = db.get(HealthCenter, ev.center_id).name if ev.center_id else None
         return atenciones_textos.mensaje(n.kind, ev, m.name, centro)
+    if n.kind in retiros_avisos.TIPOS and n.resource_id and m is not None:
+        if not authorize(familia_servicio.contexto(db, cuenta, m), "ver"):
+            return "Hay un aviso familiar."
+        return retiros_avisos.mensaje(db, n.kind, uuid.UUID(n.resource_id.split(":")[0]), m.name)
     return MENSAJES.get(n.kind, "").format(nombre=m.name if m else "")
 
 
