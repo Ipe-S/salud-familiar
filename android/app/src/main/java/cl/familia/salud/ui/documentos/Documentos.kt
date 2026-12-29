@@ -58,6 +58,7 @@ fun PantallaDocumentos(
     agregar: (() -> Unit)?,
     abrir: (Documento) -> Unit,
     volver: () -> Unit,
+    papelera: (() -> Unit)? = null,
 ) {
     var texto by rememberSaveable { mutableStateOf("") }
     var consulta by rememberSaveable { mutableStateOf<String?>(null) }
@@ -66,6 +67,7 @@ fun PantallaDocumentos(
         BotonVolver(volver)
         Titulo("Documentos de $nombre")
         agregar?.let { BotonPrincipal("Agregar un documento", it) }
+        papelera?.let { BotonSecundario("Ver la papelera", it) }
         Campo(texto, { texto = it }, "Buscar", "Por título o por el texto del documento", ultimo = true)
         BotonSecundario("Buscar", { consulta = texto.trim().ifEmpty { null } })
         when (val r = resultado) {
@@ -144,7 +146,7 @@ fun PantallaNuevoDocumento(archivos: Archivos, integranteId: String, listo: () -
 }
 
 @Composable
-fun PantallaDocumento(archivos: Archivos, d: Documento, volver: () -> Unit) {
+fun PantallaDocumento(archivos: Archivos, d: Documento, volver: () -> Unit, acciones: (@Composable () -> Unit)? = null) {
     val contexto = LocalContext.current
     val imagenes by produceState<Resultado<List<android.graphics.Bitmap>>?>(null, d.id) {
         val todas = mutableListOf<android.graphics.Bitmap>()
@@ -162,11 +164,46 @@ fun PantallaDocumento(archivos: Archivos, d: Documento, volver: () -> Unit) {
         Dato("Tipo", textoTipoDocumento(d.tipo.value))
         d.fecha?.let { Dato("Fecha", it.format(DIA)) }
         d.subidoPor?.let { Dato("Subido por", it) }
+        acciones?.invoke()
         when (val r = imagenes) {
             null -> Text("Abriendo…")
             is Resultado.Error -> MensajeError(r.mensaje)
             is Resultado.Ok -> r.valor.forEachIndexed { i, b ->
                 Image(b.asImageBitmap(), "Página ${i + 1} de ${d.titulo}", Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth)
+            }
+        }
+    }
+}
+
+@Composable
+fun PantallaPapelera(
+    cargar: suspend () -> Resultado<List<Documento>>,
+    restaurar: suspend (Documento) -> Resultado<*>,
+    volver: () -> Unit,
+) {
+    var version by rememberSaveable { mutableStateOf(0) }
+    var mensaje by rememberSaveable { mutableStateOf<String?>(null) }
+    val alcance = rememberCoroutineScope()
+    val resultado by produceState<Resultado<List<Documento>>?>(null, version) { value = cargar() }
+    Pantalla {
+        BotonVolver(volver)
+        Titulo("Papelera")
+        Text("Los documentos eliminados se pueden recuperar durante 30 días, con sus vínculos. Después se borran.")
+        MensajeError(mensaje)
+        when (val r = resultado) {
+            null -> Text("Cargando…")
+            is Resultado.Error -> MensajeError(r.mensaje)
+            is Resultado.Ok -> {
+                if (r.valor.isEmpty()) Text("La papelera está vacía.")
+                r.valor.forEach { d ->
+                    Tarjeta {
+                        Text(d.titulo, style = MaterialTheme.typography.titleMedium)
+                        d.eliminado?.let { Text("Eliminado el ${it.toLocalDate().format(DIA)}") }
+                        BotonSecundario("Recuperar", {
+                            alcance.launch { mensaje = if (restaurar(d) is Resultado.Ok) "Recuperado." else "No se pudo recuperar."; version++ }
+                        })
+                    }
+                }
             }
         }
     }

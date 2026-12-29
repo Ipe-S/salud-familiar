@@ -12,6 +12,9 @@ import cl.familia.salud.api.models.EtapaCambios
 import cl.familia.salud.datos.llamar
 import cl.familia.salud.datos.local.IntegranteLocal
 import cl.familia.salud.ui.documentos.PantallaDocumento
+import cl.familia.salud.ui.documentos.AccionesDocumento
+import cl.familia.salud.ui.documentos.PantallaPapelera
+import cl.familia.salud.api.models.Vinculo
 import cl.familia.salud.ui.documentos.PantallaDocumentos
 import cl.familia.salud.ui.documentos.PantallaExportacion
 import cl.familia.salud.ui.documentos.PantallaNuevoDocumento
@@ -40,12 +43,27 @@ fun NavGraphBuilder.rutasDocumentos(
         val i = integrante(id)
         PantallaDocumentos({ texto -> llamar { repo.documentos.buscar(integranteId = UUID.fromString(id), texto = texto) } },
             i?.nombre.orEmpty(), if (i?.acceso == "gestionar") ({ nav.navigate("nuevo-documento/$id") }) else null,
-            { d -> abrirDocumento(d); nav.navigate("documento") }, ::volver)
+            { d -> abrirDocumento(d); nav.navigate("documento") }, ::volver,
+            if (i?.acceso == "gestionar") ({ nav.navigate("papelera/$id") }) else null)
     }
     composable("nuevo-documento/{id}", arguments = ARG) { e ->
         PantallaNuevoDocumento(repo.archivos, e.arguments?.getString("id").orEmpty(), ::volver, ::volver)
     }
-    composable("documento") { documentoAbierto()?.let { PantallaDocumento(repo.archivos, it, ::volver) } }
+    composable("documento") {
+        documentoAbierto()?.let { d ->
+            val gestiona = integrante(d.integranteId.toString())?.acceso == "gestionar"
+            PantallaDocumento(repo.archivos, d, ::volver, if (!gestiona) null else ({
+                AccionesDocumento(d, c.base.dao(),
+                    { atencion -> llamar { repo.documentos.vincular(d.id, d.integranteId, Vinculo(Vinculo.Tipo.atencion, UUID.fromString(atencion))) } },
+                    { llamar { repo.documentos.eliminar(d.id, d.integranteId) } }, ::volver)
+            }))
+        }
+    }
+    composable("papelera/{id}", arguments = ARG) { e ->
+        val id = UUID.fromString(e.arguments?.getString("id"))
+        PantallaPapelera({ llamar { repo.documentos.buscar(integranteId = id, papelera = true) } },
+            { d -> llamar { repo.documentos.restaurar(d.id, d.integranteId) } }, ::volver)
+    }
     composable("ges/{id}", arguments = ARG) { e ->
         val id = UUID.fromString(e.arguments?.getString("id"))
         val i = integrante(id.toString())
