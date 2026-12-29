@@ -22,6 +22,11 @@ val apiUrl: String = (findProperty("saludFamiliar.apiUrl") as String?)
     ?: propiedadesLocales.getProperty("saludFamiliar.apiUrl")
     ?: ""
 
+// Push con Firebase (opcional). Datos de la app Android del proyecto Firebase; sin ellos la app se entera
+// de los avisos por la sincronización periódica. Ver docs/avisos.md.
+fun propiedad(nombre: String): String = (findProperty(nombre) as String?) ?: propiedadesLocales.getProperty(nombre) ?: ""
+val fcm = listOf("proyecto", "appId", "apiKey", "remitente").associateWith { propiedad("saludFamiliar.fcm.$it") }
+
 android {
     namespace = "cl.familia.salud"
     compileSdk = 36
@@ -30,8 +35,9 @@ android {
         applicationId = "cl.familia.salud"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
+        fcm.forEach { (clave, valor) -> buildConfigField("String", "FCM_${clave.uppercase()}", "\"$valor\"") }
     }
 
     signingConfigs {
@@ -94,6 +100,7 @@ dependencies {
     implementation(libs.androidx.sqlite)
     implementation(libs.androidx.work)
     implementation(libs.mlkit.document.scanner)
+    implementation(libs.firebase.messaging)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 

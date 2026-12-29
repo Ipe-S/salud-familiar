@@ -6,6 +6,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import cl.familia.salud.alarmas.Push
+import cl.familia.salud.alarmas.crearCanalAvisos
 import cl.familia.salud.alarmas.ProgramadorAlarmas
 import cl.familia.salud.alarmas.TrabajoSincronizacion
 import cl.familia.salud.alarmas.crearCanales
@@ -88,11 +90,14 @@ class SaludApp : Application() {
         super.onCreate()
         contenedor = Contenedor(this)
         crearCanales(this)
+        crearCanalAvisos(this)
+        Push.iniciar(this)
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             contenedor.gestor.activa.collect { activa ->
                 if (activa) {
                     TrabajoSincronizacion.programar(this@SaludApp)
                     TrabajoSincronizacion.ahora(this@SaludApp)
+                    Push.registrar(this@SaludApp)
                 }
             }
         }

@@ -34,6 +34,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/archivos_compartidos" />
         </provider>
+        <service android:name=".alarmas.ServicioPush" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <receiver android:name=".alarmas.ReceptorAlarma" android:exported="false" />
         <receiver android:name=".alarmas.ReceptorAccion" android:exported="false" />
         <receiver android:name=".alarmas.ReceptorArranque" android:exported="true">

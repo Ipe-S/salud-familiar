@@ -53,4 +53,15 @@ El servidor envía push solo si tiene credenciales de Firebase Cloud Messaging. 
    ```
 4. En `deploy/.env` agrega `FCM_PROYECTO=<id del proyecto>` y reinicia el worker. Su registro debe decir "push activado".
 
-La app todavía no incluye el SDK de Firebase. Hace falta el archivo `google-services.json` del proyecto para integrarlo; hasta entonces, los avisos llegan por la sincronización periódica.
+### En la app
+
+La app ya trae el cliente de Firebase, pero solo lo activa si se compila con los datos de la app Android del proyecto (Configuración del proyecto > Tus apps). Agrégalos a `android/local.properties`, que está fuera de git:
+
+```properties
+saludFamiliar.fcm.proyecto=<ID del proyecto>
+saludFamiliar.fcm.appId=<ID de la app, 1:...:android:...>
+saludFamiliar.fcm.apiKey=<clave de API web del proyecto>
+saludFamiliar.fcm.remitente=<número del remitente (Project number)>
+```
+
+Sin esos datos la app no usa Firebase y se entera de los avisos por la sincronización cada 15 minutos. Con ellos, al ingresar registra su token en el servidor y cada push muestra solo "Hay un aviso familiar" con la indicación de conectarse a la red privada para ver el detalle.
