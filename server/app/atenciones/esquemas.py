@@ -43,7 +43,7 @@ class AtencionCambios(AtencionDatos):
     forzar: bool = False
 
 
-class CambioEstado(BaseModel):
+class CambioEstadoAtencion(BaseModel):
     estado: EstadoAtencion
     fecha: AwareDatetime | None = None
 

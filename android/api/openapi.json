@@ -2083,7 +2083,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__atenciones__esquemas__CambioEstado"
+                "$ref": "#/components/schemas/CambioEstadoAtencion"
               }
             }
           }
@@ -2903,7 +2903,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__medicamentos__esquemas__CambioEstado"
+                "$ref": "#/components/schemas/CambioEstadoTratamiento"
               }
             }
           }
@@ -3974,6 +3974,216 @@
           }
         }
       }
+    },
+    "/integrantes/{integrante_id}/ficha-emergencia": {
+      "get": {
+        "tags": [
+          "emergencia"
+        ],
+        "summary": "Ficha de emergencia",
+        "operationId": "ver",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaEmergencia"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "emergencia"
+        ],
+        "summary": "Actualizar la ficha de emergencia",
+        "operationId": "actualizar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FichaEmergenciaDatos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaEmergencia"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/ficha-emergencia/confirmar": {
+      "post": {
+        "tags": [
+          "emergencia"
+        ],
+        "summary": "Confirmar que la ficha está al día",
+        "operationId": "confirmar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaEmergencia"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/ficha-emergencia/pantalla-bloqueada": {
+      "put": {
+        "tags": [
+          "emergencia"
+        ],
+        "summary": "Mostrar una versión reducida sin desbloquear la app",
+        "operationId": "pantalla_bloqueada",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PantallaBloqueadaDatos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaEmergencia"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4841,6 +5051,71 @@
         ],
         "title": "Aviso"
       },
+      "CambioEstadoAtencion": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "por_agendar",
+              "lista_espera",
+              "agendada",
+              "confirmada",
+              "realizada",
+              "inasistencia",
+              "cancelada",
+              "reprogramada"
+            ],
+            "title": "Estado"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "CambioEstadoAtencion"
+      },
+      "CambioEstadoTratamiento": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "suspendido",
+              "terminado"
+            ],
+            "title": "Estado"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "CambioEstadoTratamiento"
+      },
       "Cambios": {
         "properties": {
           "cursor": {
@@ -4900,6 +5175,20 @@
             },
             "type": "array",
             "title": "Retiros Encargado"
+          },
+          "fichas": {
+            "items": {
+              "$ref": "#/components/schemas/FichaEmergencia"
+            },
+            "type": "array",
+            "title": "Fichas"
+          },
+          "fichas_pantalla_bloqueada": {
+            "items": {
+              "$ref": "#/components/schemas/FichaEmergenciaReducida"
+            },
+            "type": "array",
+            "title": "Fichas Pantalla Bloqueada"
           }
         },
         "type": "object",
@@ -4912,9 +5201,44 @@
           "medicamentos",
           "tomas",
           "retiros",
-          "retiros_encargado"
+          "retiros_encargado",
+          "fichas",
+          "fichas_pantalla_bloqueada"
         ],
         "title": "Cambios"
+      },
+      "CampoEmergencia": {
+        "properties": {
+          "clave": {
+            "type": "string",
+            "enum": [
+              "edad",
+              "prevision",
+              "grupo_sanguineo",
+              "alergias",
+              "condiciones",
+              "medicamentos",
+              "dispositivos"
+            ],
+            "title": "Clave"
+          },
+          "etiqueta": {
+            "type": "string",
+            "title": "Etiqueta"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor",
+            "description": "«Sin información» si no se ha registrado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clave",
+          "etiqueta",
+          "valor"
+        ],
+        "title": "CampoEmergencia"
       },
       "Cantidad": {
         "properties": {
@@ -5470,6 +5794,40 @@
         ],
         "title": "ContactoDatos"
       },
+      "ContactoEmergencia": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "telefono": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Telefono"
+          },
+          "relacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "telefono"
+        ],
+        "title": "ContactoEmergencia"
+      },
       "CuentaActual": {
         "properties": {
           "id": {
@@ -5819,6 +6177,219 @@
         ],
         "title": "Ficha",
         "description": "Con acceso «basico» (administrador sin permiso clínico) los datos de salud vienen vacíos."
+      },
+      "FichaEmergencia": {
+        "properties": {
+          "integrante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Integrante Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/CampoEmergencia"
+            },
+            "type": "array",
+            "title": "Campos"
+          },
+          "contactos": {
+            "items": {
+              "$ref": "#/components/schemas/ContactoEmergencia"
+            },
+            "type": "array",
+            "title": "Contactos"
+          },
+          "revisada": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisada"
+          },
+          "sin_revisar": {
+            "type": "boolean",
+            "title": "Sin Revisar",
+            "description": "Nunca confirmada o hace más de 6 meses"
+          },
+          "pantalla_bloqueada": {
+            "type": "boolean",
+            "title": "Pantalla Bloqueada"
+          },
+          "campos_pantalla_bloqueada": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "edad",
+                "prevision",
+                "grupo_sanguineo",
+                "alergias",
+                "condiciones",
+                "medicamentos",
+                "dispositivos"
+              ]
+            },
+            "type": "array",
+            "title": "Campos Pantalla Bloqueada"
+          },
+          "puede_cambiar_pantalla_bloqueada": {
+            "type": "boolean",
+            "title": "Puede Cambiar Pantalla Bloqueada"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "actualizada": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Actualizada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "integrante_id",
+          "nombre",
+          "campos",
+          "contactos",
+          "revisada",
+          "sin_revisar",
+          "pantalla_bloqueada",
+          "campos_pantalla_bloqueada",
+          "puede_cambiar_pantalla_bloqueada",
+          "version",
+          "actualizada"
+        ],
+        "title": "FichaEmergencia"
+      },
+      "FichaEmergenciaDatos": {
+        "properties": {
+          "grupo_sanguineo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "O+",
+                  "O-",
+                  "A+",
+                  "A-",
+                  "B+",
+                  "B-",
+                  "AB+",
+                  "AB-"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo Sanguineo"
+          },
+          "alergias": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alergias",
+            "description": "Vacío = sin información. Para «sin alergias conocidas», escríbelo"
+          },
+          "condiciones": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condiciones"
+          },
+          "dispositivos": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispositivos"
+          },
+          "contactos": {
+            "items": {
+              "$ref": "#/components/schemas/ContactoEmergencia"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Contactos"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "FichaEmergenciaDatos"
+      },
+      "FichaEmergenciaReducida": {
+        "properties": {
+          "integrante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Integrante Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "campos": {
+            "items": {
+              "$ref": "#/components/schemas/CampoEmergencia"
+            },
+            "type": "array",
+            "title": "Campos"
+          },
+          "contactos": {
+            "items": {
+              "$ref": "#/components/schemas/ContactoEmergencia"
+            },
+            "type": "array",
+            "title": "Contactos"
+          },
+          "actualizada": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Actualizada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "integrante_id",
+          "nombre",
+          "campos",
+          "contactos",
+          "actualizada"
+        ],
+        "title": "FichaEmergenciaReducida",
+        "description": "Lo que se ve sin desbloquear la app, solo si el titular o su responsable lo habilitó."
       },
       "HTTPValidationError": {
         "properties": {
@@ -6287,6 +6858,36 @@
           "tipo"
         ],
         "title": "MovimientoNuevo"
+      },
+      "PantallaBloqueadaDatos": {
+        "properties": {
+          "activa": {
+            "type": "boolean",
+            "title": "Activa"
+          },
+          "campos": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "edad",
+                "prevision",
+                "grupo_sanguineo",
+                "alergias",
+                "condiciones",
+                "medicamentos",
+                "dispositivos"
+              ]
+            },
+            "type": "array",
+            "title": "Campos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "activa"
+        ],
+        "title": "PantallaBloqueadaDatos"
       },
       "Pendiente": {
         "properties": {
@@ -8415,71 +9016,6 @@
           "cambiado"
         ],
         "title": "Version"
-      },
-      "app__atenciones__esquemas__CambioEstado": {
-        "properties": {
-          "estado": {
-            "type": "string",
-            "enum": [
-              "por_agendar",
-              "lista_espera",
-              "agendada",
-              "confirmada",
-              "realizada",
-              "inasistencia",
-              "cancelada",
-              "reprogramada"
-            ],
-            "title": "Estado"
-          },
-          "fecha": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fecha"
-          }
-        },
-        "type": "object",
-        "required": [
-          "estado"
-        ],
-        "title": "CambioEstado"
-      },
-      "app__medicamentos__esquemas__CambioEstado": {
-        "properties": {
-          "estado": {
-            "type": "string",
-            "enum": [
-              "activo",
-              "suspendido",
-              "terminado"
-            ],
-            "title": "Estado"
-          },
-          "motivo": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 300
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Motivo"
-          }
-        },
-        "type": "object",
-        "required": [
-          "estado"
-        ],
-        "title": "CambioEstado"
       }
     },
     "securitySchemes": {

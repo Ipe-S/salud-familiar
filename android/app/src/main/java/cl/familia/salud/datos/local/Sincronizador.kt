@@ -5,6 +5,8 @@ import cl.familia.salud.api.apis.SincronizacionApi
 import cl.familia.salud.api.infrastructure.Serializer
 import cl.familia.salud.api.models.Atencion
 import cl.familia.salud.api.models.Cambios
+import cl.familia.salud.api.models.FichaEmergencia
+import cl.familia.salud.api.models.FichaEmergenciaReducida
 import cl.familia.salud.api.models.Retiro
 import cl.familia.salud.api.models.RetiroEncargado
 import cl.familia.salud.api.models.Tratamiento
@@ -116,6 +118,11 @@ class Sincronizador(
         dao.guardarRetiros(c.retiros.map { RetiroLocal(it.id.toString(), it.integranteId.toString(), false, json.encodeToString(it)) })
         dao.quitarRetirosEncargado()
         dao.guardarRetiros(c.retirosEncargado.map { RetiroLocal(it.id.toString(), null, true, json.encodeToString(it)) })
+        dao.quitarFichas()
+        val reducidas = c.fichasPantallaBloqueada.associateBy { it.integranteId.toString() }
+        dao.guardarFichas(c.fichas.map {
+            FichaLocal(it.integranteId.toString(), json.encodeToString(it), reducidas[it.integranteId.toString()]?.let { r -> json.encodeToString(r) })
+        })
         dao.guardarMeta(Meta(CURSOR, c.cursor.toString()))
         dao.guardarMeta(Meta(ULTIMA, ahora().toString()))
     }
@@ -135,5 +142,8 @@ class Sincronizador(
         fun tratamiento(local: MedicamentoLocal): Tratamiento = Serializer.kotlinxSerializationJson.decodeFromString(local.json)
         fun retiro(local: RetiroLocal): Retiro = Serializer.kotlinxSerializationJson.decodeFromString(local.json)
         fun retiroEncargado(local: RetiroLocal): RetiroEncargado = Serializer.kotlinxSerializationJson.decodeFromString(local.json)
+        fun ficha(local: FichaLocal): FichaEmergencia = Serializer.kotlinxSerializationJson.decodeFromString(local.json)
+        fun fichaReducida(local: FichaLocal): FichaEmergenciaReducida? =
+            local.reducida?.let { Serializer.kotlinxSerializationJson.decodeFromString(it) }
     }
 }

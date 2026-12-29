@@ -101,3 +101,8 @@ def test_esquemas_sin_diccionarios_sin_tipo():
 
     revisar("openapi", app.openapi()["components"]["schemas"])
     assert sin_tipo == []
+
+
+def test_esquemas_con_nombres_unicos():
+    """FastAPI antepone el módulo cuando dos modelos se llaman igual; el cliente Kotlin queda ilegible."""
+    assert [n for n in app.openapi()["components"]["schemas"] if "__" in n] == []

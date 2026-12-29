@@ -38,7 +38,7 @@ private fun integrante(id: String, nombre: String) = """{"id":"$id","nombre":"$n
 private fun cambios(completa: Boolean, integrantes: List<String>, atenciones: List<String>, ocultas: List<String> = emptyList()) =
     """{"cursor":"2026-03-01T11:58:00Z","completa":$completa,"integrantes":[${integrantes.joinToString()}],
  "atenciones":[${atenciones.joinToString()}],"atenciones_ocultas":[${ocultas.joinToString { "\"$it\"" }}],
- "medicamentos":[],"tomas":[],"retiros":[],"retiros_encargado":[]}"""
+ "medicamentos":[],"tomas":[],"retiros":[],"retiros_encargado":[],"fichas":[],"fichas_pantalla_bloqueada":[]}"""
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])

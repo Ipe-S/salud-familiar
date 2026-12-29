@@ -14,6 +14,10 @@ import androidx.navigation.compose.rememberNavController
 import cl.familia.salud.Contenedor
 import cl.familia.salud.R
 import cl.familia.salud.bloqueo.Bloqueo
+import cl.familia.salud.ui.emergencia.PantallaEmergenciaBloqueada
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import cl.familia.salud.datos.Resultado
 import cl.familia.salud.ui.ingreso.FormularioViewModel
 import cl.familia.salud.ui.ingreso.PantallaIngreso
@@ -31,9 +35,11 @@ fun App(c: Contenedor) {
         }
         val activa by c.gestor.activa.collectAsStateWithLifecycle()
         val bloqueada by c.politica.bloqueada.collectAsStateWithLifecycle()
+        var verEmergencia by rememberSaveable { mutableStateOf(false) }
         when {
             !activa -> NavegacionIngreso(c, modifier)
-            bloqueada -> Bloqueo(c.politica, modifier)
+            bloqueada && verEmergencia -> PantallaEmergenciaBloqueada(c.base.dao()) { verEmergencia = false }
+            bloqueada -> Bloqueo(c.politica, modifier) { verEmergencia = true }
             else -> NavegacionPrincipal(c, modifier)
         }
     }

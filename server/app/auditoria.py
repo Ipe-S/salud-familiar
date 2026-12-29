@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     AccessGrant, AuditEvent, CareEvent, Dose, HealthCoverage, Medication, Member, MemberHealthCenter,
-    SupplementaryInsurance, TherapySeries,
+    SupplementaryInsurance, TherapySeries, EmergencyCard,
 )
 
 AUDITADOS = {
@@ -25,6 +25,7 @@ AUDITADOS = {
     TherapySeries: "serie_terapia",
     Medication: "medicamento",
     Dose: "toma",
+    EmergencyCard: "ficha_emergencia",
 }
 IGNORADOS = {"created_at", "updated_at", "version"}
 ACTOR = "actor"
@@ -50,7 +51,7 @@ def _columnas(obj) -> dict:
 
 def _evento(actor, obj, accion: str, antes: dict | None, despues: dict | None) -> AuditEvent:
     member_id = obj.id if isinstance(obj, Member) else obj.member_id
-    recurso_id = obj.center_id if isinstance(obj, MemberHealthCenter) else obj.id
+    recurso_id = obj.center_id if isinstance(obj, MemberHealthCenter) else getattr(obj, "id", member_id)
     return AuditEvent(account_id=actor, member_id=member_id, action=accion, resource=AUDITADOS[type(obj)],
                       resource_id=str(recurso_id), old_values=antes, new_values=despues)
 

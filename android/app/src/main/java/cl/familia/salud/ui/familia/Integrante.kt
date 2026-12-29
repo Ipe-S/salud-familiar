@@ -28,6 +28,7 @@ fun PantallaIntegrante(
     volver: () -> Unit,
     modifier: Modifier = Modifier,
     verMedicamentos: (() -> Unit)? = null,
+    verEmergencia: (() -> Unit)? = null,
 ) {
     Cargable(vm) { f ->
         Pantalla(modifier) {
@@ -57,6 +58,7 @@ fun PantallaIntegrante(
                     }
                 }
             }
+            if (f.acceso != Ficha.Acceso.basico && verEmergencia != null) BotonSecundario("Ficha de emergencia", verEmergencia)
             if (f.acceso != Ficha.Acceso.basico && verMedicamentos != null) BotonSecundario("Medicamentos", verMedicamentos)
             BotonSecundario(stringResource(R.string.quien_puede_ver), verPermisos)
         }

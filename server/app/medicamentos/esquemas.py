@@ -57,7 +57,7 @@ class Resumen(BaseModel):
     resumen: str
 
 
-class CambioEstado(BaseModel):
+class CambioEstadoTratamiento(BaseModel):
     estado: EstadoTratamiento
     motivo: str | None = Field(None, max_length=300)
 

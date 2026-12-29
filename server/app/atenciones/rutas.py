@@ -133,7 +133,7 @@ def modificar_atencion(atencion_id: uuid.UUID, datos: e.AtencionCambios, a: Gest
 
 
 @router.post(BASE + "/{atencion_id}/estado", summary="Cambiar el estado (confirmar, reprogramar, cancelar…)")
-def cambiar_estado_atencion(atencion_id: uuid.UUID, datos: e.CambioEstado, a: Gestionar, db: DB) -> e.Atencion:
+def cambiar_estado_atencion(atencion_id: uuid.UUID, datos: e.CambioEstadoAtencion, a: Gestionar, db: DB) -> e.Atencion:
     ev = _evento(db, a, atencion_id, "gestionar")
     try:
         ev = servicio.cambiar_estado(db, ev, datos.estado, datos.fecha)

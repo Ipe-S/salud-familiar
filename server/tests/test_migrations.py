@@ -43,6 +43,7 @@ TABLAS = {
     "contact_channel",
     "notification_outbox",
     "idempotency_key",
+    "emergency_card",
 }
 
 

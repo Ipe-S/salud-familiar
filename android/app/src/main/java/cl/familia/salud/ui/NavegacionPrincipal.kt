@@ -36,6 +36,7 @@ import cl.familia.salud.ui.agenda.PantallaAtencion
 import cl.familia.salud.ui.agenda.PantallaNuevaAtencion
 import cl.familia.salud.ui.avisos.AdvertenciaPermisos
 import cl.familia.salud.ui.avisos.PantallaEstadoAvisos
+import cl.familia.salud.ui.emergencia.PantallaFichaEmergencia
 import cl.familia.salud.ui.familia.PantallaDispositivos
 import cl.familia.salud.ui.familia.PantallaFamilia
 import cl.familia.salud.ui.familia.PantallaIntegrante
@@ -106,6 +107,9 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     }, { c.sincronizar() }) { nav.popBackStack() }
                 }
                 composable("avisos") { PantallaEstadoAvisos { nav.popBackStack() } }
+                composable("emergencia/{id}", arguments = ID) { e ->
+                    PantallaFichaEmergencia(dao, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
+                }
                 composable("familia") {
                     val vm = viewModel { CargaViewModel { llamar { repo.integrantes.listar() } } }
                     PantallaFamilia(vm, abrir = { nav.navigate("integrante/$it") }, dispositivos = { nav.navigate("dispositivos") },
@@ -115,7 +119,7 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     val id = UUID.fromString(e.arguments?.getString("id"))
                     val vm = viewModel { CargaViewModel { llamar { repo.integrantes.ficha(id) } } }
                     PantallaIntegrante(vm, verPermisos = { nav.navigate("permisos/$id") }, volver = { nav.popBackStack() },
-                        verMedicamentos = { nav.navigate("medicamentos/$id") })
+                        verMedicamentos = { nav.navigate("medicamentos/$id") }, verEmergencia = { nav.navigate("emergencia/$id") })
                 }
                 composable("medicamentos/{id}", arguments = ID) { e ->
                     val id = e.arguments?.getString("id").orEmpty()

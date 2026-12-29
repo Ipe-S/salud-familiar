@@ -131,7 +131,7 @@ def modificar_medicamento(medicamento_id: uuid.UUID, datos: e.TratamientoCambios
 
 
 @router.post(BASE + "/{medicamento_id}/estado", summary="Suspender, terminar o reactivar")
-def cambiar_estado_medicamento(medicamento_id: uuid.UUID, datos: e.CambioEstado, a: Gestionar, db: DB) -> e.Tratamiento:
+def cambiar_estado_medicamento(medicamento_id: uuid.UUID, datos: e.CambioEstadoTratamiento, a: Gestionar, db: DB) -> e.Tratamiento:
     med = _med(db, a, medicamento_id)
     try:
         return tratamiento(db, servicio.cambiar_estado(db, a.account, med, datos.estado, datos.motivo))

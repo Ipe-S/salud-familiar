@@ -15,6 +15,7 @@ from app.atenciones.rutas import atencion
 from app.auditoria import registrar_acceso
 from app.cuentas.dependencias import SesionActual, sesion_actual
 from app.deps import get_db
+from app.emergencia.rutas import FichaEmergencia, FichaEmergenciaReducida, ficha, reducida
 from app.familia import servicio as familia
 from app.familia.autorizacion import authorize
 from app.familia.rutas_integrantes import _acceso
@@ -50,6 +51,8 @@ class Cambios(BaseModel):
     tomas: list[TomaLocal]
     retiros: list[er.Retiro]
     retiros_encargado: list[er.RetiroEncargado]
+    fichas: list[FichaEmergencia]
+    fichas_pantalla_bloqueada: list[FichaEmergenciaReducida]
 
 
 @router.get("/sincronizacion", summary="Cambios desde el último cursor (sin cursor: copia completa)")
@@ -57,12 +60,15 @@ def sincronizar(sesion: Annotated[SesionActual, Depends(sesion_actual)], db: Ann
                 desde: AwareDatetime | None = None) -> Cambios:
     inicio = clock.now()
     resultado = Cambios(cursor=inicio - SOLAPE, completa=desde is None, integrantes=[], atenciones=[],
-                        atenciones_ocultas=[], medicamentos=[], tomas=[], retiros=[], retiros_encargado=[])
+                        atenciones_ocultas=[], medicamentos=[], tomas=[], retiros=[], retiros_encargado=[], fichas=[], fichas_pantalla_bloqueada=[])
     for member, ctx in familia.listar(db, sesion.account):
         if not authorize(ctx, "ver"):
             continue
         resultado.integrantes.append(IntegranteLocal(id=str(member.id), nombre=member.name,
                                                      parentesco=member.relationship, acceso=_acceso(ctx)))
+        resultado.fichas.append(ficha(db, member, ctx))
+        if (r := reducida(db, member)) is not None:
+            resultado.fichas_pantalla_bloqueada.append(r)
         antes = (len(resultado.atenciones), len(resultado.medicamentos), len(resultado.tomas), len(resultado.retiros))
         q = select(CareEvent).where(CareEvent.member_id == member.id)
         for ev in db.scalars(q if desde is None else q.where(CareEvent.updated_at > desde)):

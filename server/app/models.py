@@ -578,3 +578,27 @@ class IdempotencyKey(Base):
     content_type: Mapped[str | None] = mapped_column(Text)
     body: Mapped[bytes | None] = mapped_column(LargeBinary)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+BLOOD_TYPES = ("O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-")
+EMERGENCY_FIELDS = ("edad", "prevision", "grupo_sanguineo", "alergias", "condiciones", "medicamentos", "dispositivos")
+
+
+class EmergencyCard(Base):
+    """Ficha de emergencia. Un campo vacío significa "sin información", nunca "no tiene" (spec emergency-card)."""
+
+    __tablename__ = "emergency_card"
+    __table_args__ = (CheckConstraint(f"blood_type IS NULL OR blood_type IN {BLOOD_TYPES}", name="blood_type"),)
+
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), primary_key=True)
+    blood_type: Mapped[str | None] = mapped_column(Text)
+    allergies: Mapped[str | None] = mapped_column(Text)
+    conditions: Mapped[str | None] = mapped_column(Text)
+    implanted_devices: Mapped[str | None] = mapped_column(Text)
+    contacts: Mapped[list] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    lock_screen: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    lock_screen_fields: Mapped[list] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

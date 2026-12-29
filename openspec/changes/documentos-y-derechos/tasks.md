@@ -2,9 +2,9 @@
 
 ## 1. Ficha de emergencia
 
-- [ ] 1.1 Implementar datos de la ficha y revisión cada 6 meses; verificar que un campo vacío muestra "sin información"
+- [x] 1.1 Implementar datos de la ficha y revisión cada 6 meses; verificar que un campo vacío muestra "sin información"
 - [ ] 1.2 Crear la pantalla sin conexión y la versión reducida opcional; verificar en modo avión y con la app bloqueada
-- [ ] 1.3 Agregar llamadas de emergencia; verificar que se abre el marcador con el número correcto, sin llamar
+- [x] 1.3 Agregar llamadas de emergencia; verificar que se abre el marcador con el número correcto, sin llamar
 
 ## 2. Documentos
 

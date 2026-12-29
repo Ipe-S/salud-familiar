@@ -13,6 +13,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import cl.familia.salud.sesion.Cifrador
 import java.security.SecureRandom
 import kotlinx.coroutines.flow.Flow
@@ -66,6 +68,10 @@ data class EnvioPendiente(
     }
 }
 
+/** Ficha de emergencia completa; `reducida`: la versión que el titular autorizó a mostrar sin desbloquear. */
+@Entity(tableName = "ficha")
+data class FichaLocal(@PrimaryKey val integranteId: String, val json: String, val reducida: String?)
+
 @Entity(tableName = "meta")
 data class Meta(@PrimaryKey val clave: String, val valor: String)
 
@@ -95,6 +101,10 @@ interface DaoLocal {
         quitarTodosRetiros()
     }
     @Query("SELECT valor FROM meta WHERE clave = :clave") suspend fun meta(clave: String): String?
+    @Query("SELECT * FROM ficha WHERE integranteId = :integrante") fun ficha(integrante: String): Flow<FichaLocal?>
+    @Query("SELECT * FROM ficha WHERE reducida IS NOT NULL") suspend fun fichasReducidas(): List<FichaLocal>
+    @Query("DELETE FROM ficha") suspend fun quitarFichas()
+    @Upsert suspend fun guardarFichas(lista: List<FichaLocal>)
 
     @Upsert suspend fun guardarIntegrantes(lista: List<IntegranteLocal>)
     @Upsert suspend fun guardarAtenciones(lista: List<AtencionLocal>)
@@ -127,14 +137,20 @@ interface DaoLocal {
 
 @Database(
     entities = [IntegranteLocal::class, AtencionLocal::class, MedicamentoLocal::class, TomaLocal::class,
-        RetiroLocal::class, EnvioPendiente::class, Meta::class],
-    version = 1, exportSchema = false,
+        RetiroLocal::class, EnvioPendiente::class, Meta::class, FichaLocal::class],
+    version = 2, exportSchema = false,
 )
 abstract class BaseLocal : RoomDatabase() {
     abstract fun dao(): DaoLocal
 
     companion object {
         const val ARCHIVO = "salud-familiar.db"
+
+        val MIGRACION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `ficha` (`integranteId` TEXT NOT NULL, `json` TEXT NOT NULL, `reducida` TEXT, PRIMARY KEY(`integranteId`))")
+            }
+        }
 
         /** Abre la base cifrada con SQLCipher. La clave se genera al azar y se guarda cifrada con el Keystore. */
         fun abrir(contexto: Context, cifrador: Cifrador): BaseLocal {
@@ -143,6 +159,7 @@ abstract class BaseLocal : RoomDatabase() {
             if (nueva) contexto.deleteDatabase(ARCHIVO) // sin la clave anterior el archivo ya no se puede leer
             return Room.databaseBuilder(contexto, BaseLocal::class.java, ARCHIVO)
                 .openHelperFactory(SupportOpenHelperFactory(clave))
+                .addMigrations(MIGRACION_1_2)
                 .build()
         }
 

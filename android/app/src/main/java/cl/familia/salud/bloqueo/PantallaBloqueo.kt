@@ -53,6 +53,7 @@ fun PantallaBloqueo(
     desbloquear: () -> Unit,
     abrirAjustes: () -> Unit,
     modifier: Modifier = Modifier,
+    emergencia: (() -> Unit)? = null,
 ) {
     if (estado == Disponibilidad.DISPONIBLE) LaunchedEffect(Unit) { desbloquear() }
     Pantalla(modifier) {
@@ -67,16 +68,18 @@ fun PantallaBloqueo(
                 BotonPrincipal(stringResource(R.string.abrir_ajustes), abrirAjustes)
             }
         }
+        emergencia?.let { BotonSecundario("Emergencia: llamar y ver fichas", it) }
     }
 }
 
 @Composable
-fun Bloqueo(politica: PoliticaBloqueo, modifier: Modifier = Modifier) {
+fun Bloqueo(politica: PoliticaBloqueo, modifier: Modifier = Modifier, emergencia: (() -> Unit)? = null) {
     val contexto = LocalContext.current
     PantallaBloqueo(
         estado = disponibilidad(contexto),
         desbloquear = { (contexto as? FragmentActivity)?.let { pedirDesbloqueo(it, politica::desbloquear) } },
         abrirAjustes = { contexto.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) },
         modifier = modifier,
+        emergencia = emergencia,
     )
 }
