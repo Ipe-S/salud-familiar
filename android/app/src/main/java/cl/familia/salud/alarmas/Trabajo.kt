@@ -22,7 +22,17 @@ class TrabajoSincronizacion(contexto: Context, parametros: WorkerParameters) : C
     override suspend fun doWork(): Result {
         val c = applicationContext.contenedor
         if (!c.gestor.activa.value) return Result.success()
-        val r = c.sincronizar()
+        val r = try {
+            c.sincronizar()
+        } catch (e: Exception) {
+            Diagnostico.anotar(applicationContext, "falló: ${e.javaClass.simpleName}")
+            return Result.retry()
+        }
+        Diagnostico.anotar(applicationContext, when (r) {
+            is ResultadoSincronizacion.Lista -> "correcta"
+            ResultadoSincronizacion.SinConexion -> "sin conexión con el servidor"
+            ResultadoSincronizacion.SesionCerrada -> "sesión cerrada"
+        })
         return if (r == ResultadoSincronizacion.SinConexion) Result.retry() else Result.success()
     }
 

@@ -81,6 +81,7 @@ fun PantallaEstadoAvisos(
         BotonVolver(volver)
         Titulo("Que las alarmas suenen")
         Text("Revisa estos tres puntos una vez, al instalar la app.")
+        Text(cl.familia.salud.alarmas.Diagnostico.texto(contexto), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Fila("Notificaciones", estado.notificaciones, "Activar notificaciones") {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) pedir.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
