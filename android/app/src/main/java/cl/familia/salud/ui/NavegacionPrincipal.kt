@@ -47,11 +47,12 @@ import cl.familia.salud.ui.familia.cargarPermisos
 import cl.familia.salud.ui.medicamentos.PantallaMedicamentos
 import cl.familia.salud.ui.medicamentos.PantallaNuevoTratamiento
 import cl.familia.salud.ui.pendientes.PantallaPendientes
+import cl.familia.salud.ui.retiros.PantallaRetiros
 import java.util.UUID
 import kotlinx.coroutines.launch
 
 private val ID = listOf(navArgument("id") { type = NavType.StringType })
-private val PESTANAS = listOf("agenda" to "Agenda", "familia" to "Familia", "avisos" to "Avisos")
+private val PESTANAS = listOf("agenda" to "Agenda", "retiros" to "Retiros", "familia" to "Familia", "avisos" to "Avisos")
 
 fun textoResultado(r: ResultadoSincronizacion): String? = when (r) {
     is ResultadoSincronizacion.Lista -> if (r.conflictos > 0) "Hay ${r.conflictos} cambio(s) por revisar." else null
@@ -103,6 +104,7 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                         encolar("POST", "/integrantes/${n.integranteId}/atenciones", n.cuerpo, "Nueva atención: ${n.resumen}")
                     }) { nav.popBackStack() }
                 }
+                composable("retiros") { PantallaRetiros(dao, ::encolar) }
                 composable("pendientes") {
                     PantallaPendientes(dao, { envio, cuerpo ->
                         dao.quitarEnvio(envio.id)

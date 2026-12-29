@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 
 private val FECHA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM, HH:mm", java.util.Locale.forLanguageTag("es-CL"))
 private val DIA_HORA = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")
+private val DIA = DateTimeFormatter.ofPattern("dd-MM-yyyy")
 
 fun textoTipo(t: Atencion.Tipo): String = when (t) {
     Atencion.Tipo.control -> "Control"
@@ -108,6 +109,18 @@ fun PantallaAgenda(
             .filter { it.estado != Atencion.Estado.cancelada }
         if (visibles.isEmpty()) Text("No hay atenciones en los próximos 90 días.")
         visibles.forEach { a -> TarjetaAtencion(a, nombre(integrantes, a)) { abrir(a.id.toString()) } }
+        val sinFecha by dao.sinFecha().collectAsState(emptyList())
+        val pendientes = sinFecha.filter { filtro == null || it.integranteId == filtro }.map(Sincronizador::atencion)
+        if (pendientes.isNotEmpty()) {
+            Subtitulo("Por agendar y en lista de espera")
+            pendientes.forEach { a ->
+                Tarjeta({ abrir(a.id.toString()) }, "Ver atención") {
+                    Text("${textoTipo(a.tipo)} de ${nombre(integrantes, a)}" + (a.especialidad?.let { " · $it" } ?: ""), style = MaterialTheme.typography.titleMedium)
+                    Text(textoEstado(a.estado) + (a.diasEnEspera?.let { ", $it días esperando" } ?: "") +
+                        (a.sugerida?.let { ", pedir hora antes del ${it.format(DIA)}" } ?: ""))
+                }
+            }
+        }
     }
 }
 
@@ -168,6 +181,7 @@ fun PantallaAtencion(
                 enviar("POST", "$base/estado", """{"estado":"confirmada"}""", "Confirmar atención", "Listo. Se enviará al servidor.")
             })
         }
+        if (puedeGestionar) AccionesAtencion(a) { m, r, c, d -> enviar(m, r, c, d, "Listo. Se enviará al servidor.") }
     }
 }
 
