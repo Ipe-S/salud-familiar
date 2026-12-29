@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from pydantic import AwareDatetime, BaseModel
+from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -22,6 +22,8 @@ from app.emergencia.rutas import FichaEmergencia, FichaEmergenciaReducida, ficha
 from app.familia import servicio as familia
 from app.familia.autorizacion import authorize
 from app.familia.rutas_integrantes import _acceso
+from app.familia.esquemas import Aviso
+from app.familia.rutas_familia import avisos as lista_avisos
 from app.medicamentos import esquemas as em
 from app.medicamentos.rutas import toma, tratamiento
 from app.models import CareEvent, Dose, Medication, Pickup
@@ -58,6 +60,7 @@ class Cambios(BaseModel):
     fichas: list[FichaEmergencia]
     fichas_pantalla_bloqueada: list[FichaEmergenciaReducida]
     preferencias: PreferenciasAvisos
+    avisos: list[Aviso] = Field(default_factory=list, description="Avisos sin leer de los últimos 30 días")
 
 
 @router.get("/sincronizacion", summary="Cambios desde el último cursor (sin cursor: copia completa)")
@@ -98,4 +101,6 @@ def sincronizar(sesion: Annotated[SesionActual, Depends(sesion_actual)], db: Ann
         if antes != (len(resultado.atenciones), len(resultado.medicamentos), len(resultado.tomas), len(resultado.retiros)):
             registrar_acceso(db, sesion.account.id, member.id, "sincronizacion")
     resultado.retiros_encargado = [vista_encargado(db, p) for p in retiros.asignados(db, sesion.account)]
+    limite = inicio - timedelta(days=30)
+    resultado.avisos = [a for a in lista_avisos(sesion, db) if not a.leido and a.creado >= limite][:50]
     return resultado

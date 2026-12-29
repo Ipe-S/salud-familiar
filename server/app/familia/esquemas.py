@@ -140,6 +140,7 @@ class Aviso(BaseModel):
     mensaje: str
     leido: bool
     creado: datetime
+    critico: bool = False
 
 
 class EventoHistorial(BaseModel):

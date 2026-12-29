@@ -3,6 +3,7 @@ package cl.familia.salud.datos.local
 import androidx.room.withTransaction
 import cl.familia.salud.api.apis.SincronizacionApi
 import cl.familia.salud.api.infrastructure.Serializer
+import cl.familia.salud.api.models.Aviso
 import cl.familia.salud.api.models.Atencion
 import cl.familia.salud.api.models.Cambios
 import cl.familia.salud.api.models.FichaEmergencia
@@ -41,6 +42,7 @@ class Sincronizador(
     private val cliente: OkHttpClient,
     private val ahora: () -> Long = System::currentTimeMillis,
     private val alGuardarPreferencias: (PreferenciasAvisos) -> Unit = {},
+    private val alRecibirAvisos: (List<Aviso>) -> Unit = {},
 ) {
     private val dao = base.dao()
     private val json = Serializer.kotlinxSerializationJson
@@ -113,6 +115,8 @@ class Sincronizador(
         })
         dao.guardarMeta(Meta(PREFERENCIAS, json.encodeToString(c.preferencias)))
         alGuardarPreferencias(c.preferencias)
+        dao.guardarMeta(Meta(AVISOS, json.encodeToString(c.avisos.orEmpty())))
+        alRecibirAvisos(c.avisos.orEmpty())
         dao.conservarSolo(ids)
         dao.guardarAtenciones(c.atenciones.map { it.local() })
         if (c.atencionesOcultas.isNotEmpty()) dao.quitarAtenciones(c.atencionesOcultas)
@@ -143,6 +147,7 @@ class Sincronizador(
         const val CURSOR = "cursor"
         const val ULTIMA = "ultima_sincronizacion"
         const val PREFERENCIAS = "preferencias_avisos"
+        const val AVISOS = "avisos"
         private val JSON = "application/json".toMediaType()
 
         fun atencion(local: AtencionLocal): Atencion = Serializer.kotlinxSerializationJson.decodeFromString(local.json)

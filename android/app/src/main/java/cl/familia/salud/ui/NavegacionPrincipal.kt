@@ -38,6 +38,7 @@ import cl.familia.salud.ui.agenda.PantallaNuevaAtencion
 import cl.familia.salud.ui.avisos.AdvertenciaPermisos
 import cl.familia.salud.ui.avisos.PantallaEstadoAvisos
 import cl.familia.salud.ui.avisos.SeccionPreferencias
+import cl.familia.salud.ui.avisos.ListaAvisos
 import cl.familia.salud.ui.emergencia.PantallaFichaEmergencia
 import cl.familia.salud.ui.emergencia.PantallaEditarFicha
 import cl.familia.salud.ui.familia.PantallaDispositivos
@@ -120,11 +121,11 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     }, { c.sincronizar() }) { nav.popBackStack() }
                 }
                 composable("avisos") {
-                    PantallaEstadoAvisos({ nav.popBackStack() }) {
+                    PantallaEstadoAvisos({ nav.popBackStack() }, {
                         SeccionPreferencias({ llamar { repo.avisos.verPreferenciasAvisos() } }, { p ->
                             llamar { repo.avisos.guardarPreferenciasAvisos(p) }.also { if (it is cl.familia.salud.datos.Resultado.Ok) c.sincronizar() }
                         })
-                    }
+                    }, { ListaAvisos(dao) { a -> encolar("POST", "/avisos/${a.id}/leido", null, "Aviso leído") } })
                 }
                 rutasDocumentos(nav, c, { integrantes }, { documentoAbierto }, { documentoAbierto = it })
                 composable("emergencia/{id}", arguments = ID) { e ->

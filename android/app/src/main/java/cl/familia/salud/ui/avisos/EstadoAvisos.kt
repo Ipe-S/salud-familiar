@@ -66,6 +66,7 @@ fun AdvertenciaPermisos(abrir: () -> Unit) {
 fun PantallaEstadoAvisos(
     volver: () -> Unit,
     preferencias: (@Composable () -> Unit)? = null,
+    avisos: (@Composable () -> Unit)? = null,
 ) {
     val contexto = LocalContext.current
     var revision by remember { mutableIntStateOf(0) }
@@ -79,6 +80,7 @@ fun PantallaEstadoAvisos(
     }
     Pantalla {
         BotonVolver(volver)
+        avisos?.invoke()
         Titulo("Que las alarmas suenen")
         Text("Revisa estos tres puntos una vez, al instalar la app.")
         Text(cl.familia.salud.alarmas.Diagnostico.texto(contexto), color = MaterialTheme.colorScheme.onSurfaceVariant)

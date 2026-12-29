@@ -6076,6 +6076,11 @@
             "type": "string",
             "format": "date-time",
             "title": "Creado"
+          },
+          "critico": {
+            "type": "boolean",
+            "title": "Critico",
+            "default": false
           }
         },
         "type": "object",
@@ -6298,6 +6303,14 @@
           },
           "preferencias": {
             "$ref": "#/components/schemas/PreferenciasAvisos"
+          },
+          "avisos": {
+            "items": {
+              "$ref": "#/components/schemas/Aviso"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "description": "Avisos sin leer de los últimos 30 días"
           }
         },
         "type": "object",

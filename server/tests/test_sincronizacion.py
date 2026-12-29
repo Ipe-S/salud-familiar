@@ -108,3 +108,16 @@ def test_registro_que_deja_de_ser_visible_y_permiso_revocado(client, db, reloj, 
     client.delete(f"/integrantes/{yo}/permisos/{primo_id}", headers=token(client, "hija.prueba"))
     nombres = {i["nombre"] for i in client.get("/sincronizacion", headers=primo).json()["integrantes"]}
     assert "Integrante ficticio hija.prueba" not in nombres and "Abuela Ficticia" in nombres
+
+
+def test_la_sincronizacion_trae_los_avisos_sin_leer(client, db, reloj, familia, hija):
+    from app.models import Notice
+
+    cuenta = familia["cuentas"]["hija.prueba"].id
+    db.add_all([Notice(account_id=cuenta, member_id=familia["abuela"], kind="stock_bajo", resource_id="00000000-0000-4000-8000-0000000000aa:stock_bajo:2026-10", created_at=reloj.actual),
+                Notice(account_id=cuenta, member_id=None, kind="respaldo_fallido", read_at=reloj.actual, created_at=reloj.actual)])
+    db.commit()
+    avisos = client.get("/sincronizacion", headers=hija).json()["avisos"]
+    assert [(a["tipo"], a["critico"]) for a in avisos] == [("stock_bajo", False)]
+    client.post(f"/avisos/{avisos[0]['id']}/leido", headers=hija)
+    assert client.get("/sincronizacion", headers=hija).json()["avisos"] == []

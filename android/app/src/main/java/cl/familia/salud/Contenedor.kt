@@ -8,6 +8,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import cl.familia.salud.alarmas.Push
 import cl.familia.salud.alarmas.Silencio
+import cl.familia.salud.alarmas.Notificador
 import cl.familia.salud.alarmas.crearCanalAvisos
 import cl.familia.salud.alarmas.ProgramadorAlarmas
 import cl.familia.salud.alarmas.TrabajoSincronizacion
@@ -50,7 +51,8 @@ class Contenedor(
     @get:Synchronized
     val sincronizador: Sincronizador
         get() = _sincronizador ?: Sincronizador(base, url, clienteConSesion(gestor),
-            alGuardarPreferencias = { Silencio.guardar(contexto, it) }).also { _sincronizador = it }
+            alGuardarPreferencias = { Silencio.guardar(contexto, it) },
+            alRecibirAvisos = { Notificador.mostrar(contexto, it) }).also { _sincronizador = it }
 
     val tomas: RegistroTomas get() = RegistroTomas(base, sincronizador)
 

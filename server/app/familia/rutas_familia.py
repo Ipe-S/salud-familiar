@@ -103,8 +103,8 @@ def avisos(sesion: Actual, db: DB) -> list[e.Aviso]:
     p = preferencias.obtener(db, sesion.account.id)
     return [
         e.Aviso(id=n.id, tipo=n.kind, integrante_id=n.member_id, leido=n.read_at is not None, creado=n.created_at,
-                mensaje=_mensaje(db, sesion.account, n, m))
-        for n, m in permisos.avisos(db, sesion.account)
+                mensaje=_mensaje(db, sesion.account, n, m), critico=n.kind in preferencias.CRITICOS)
+        for n, m in permisos.avisos(db, sesion.account)[:200]
         if n.kind not in p.disabled_kinds or n.kind in preferencias.NO_DESACTIVABLES
     ]
 
@@ -130,6 +130,13 @@ def historial(a: Gestionar, db: DB, limite: Annotated[int, Query(ge=1, le=500)] 
 
 
 def _mensaje(db: Session, cuenta: Account, n, m: Member | None) -> str:
+    try:
+        return _armar_mensaje(db, cuenta, n, m)
+    except ValueError:
+        return "Hay un aviso familiar."  # un aviso mal formado no debe romper la lista
+
+
+def _armar_mensaje(db: Session, cuenta: Account, n, m: Member | None) -> str:
     if n.kind.startswith("atencion_") and n.resource_id and m is not None:
         ev = db.get(CareEvent, uuid.UUID(n.resource_id.split(":")[0]))
         if ev is None:
