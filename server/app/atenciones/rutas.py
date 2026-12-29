@@ -94,7 +94,7 @@ def agenda(sesion: Annotated[SesionActual, Depends(sesion_actual)], db: DB,
 
 
 @router.get(BASE, summary="Atenciones del integrante")
-def listar(a: Ver, db: DB, pendientes: Annotated[bool, Query(description="Solo por agendar, en espera o con resultado pendiente")] = False) -> list[e.Atencion]:
+def listar_atenciones(a: Ver, db: DB, pendientes: Annotated[bool, Query(description="Solo por agendar, en espera o con resultado pendiente")] = False) -> list[e.Atencion]:
     registrar_acceso(db, a.account.id, a.member.id, "atenciones")
     eventos = (servicio.pendientes(db, a.member, a.ctx) if pendientes
                else servicio.visibles(db, a.member, a.ctx, []))
@@ -102,7 +102,7 @@ def listar(a: Ver, db: DB, pendientes: Annotated[bool, Query(description="Solo p
 
 
 @router.post(BASE, status_code=201, summary="Registrar una atención", responses={409: {"model": e.ChoqueHorario}})
-def crear(datos: e.AtencionNueva, a: Gestionar, db: DB):
+def crear_atencion(datos: e.AtencionNueva, a: Gestionar, db: DB):
     try:
         ev = servicio.crear(db, a.account, a.member, {**_datos(datos), "en_espera": datos.en_espera,
                                                       "companion_account_id": datos.acompanante_id}, datos.forzar)
@@ -114,14 +114,14 @@ def crear(datos: e.AtencionNueva, a: Gestionar, db: DB):
 
 
 @router.get(BASE + "/{atencion_id}", summary="Detalle de una atención")
-def detalle(atencion_id: uuid.UUID, a: Ver, db: DB) -> e.Atencion:
+def detalle_atencion(atencion_id: uuid.UUID, a: Ver, db: DB) -> e.Atencion:
     ev = _evento(db, a, atencion_id)
     registrar_acceso(db, a.account.id, a.member.id, "atencion")
     return atencion(db, ev, a.member)
 
 
 @router.patch(BASE + "/{atencion_id}", summary="Modificar una atención", responses={409: {"description": "Versión distinta o choque de horario"}})
-def modificar(atencion_id: uuid.UUID, datos: e.AtencionCambios, a: Gestionar, db: DB):
+def modificar_atencion(atencion_id: uuid.UUID, datos: e.AtencionCambios, a: Gestionar, db: DB):
     ev = _evento(db, a, atencion_id, "gestionar")
     try:
         ev = servicio.actualizar(db, a.member, ev, _datos(datos), datos.version, datos.forzar)
@@ -133,7 +133,7 @@ def modificar(atencion_id: uuid.UUID, datos: e.AtencionCambios, a: Gestionar, db
 
 
 @router.post(BASE + "/{atencion_id}/estado", summary="Cambiar el estado (confirmar, reprogramar, cancelar…)")
-def cambiar_estado(atencion_id: uuid.UUID, datos: e.CambioEstado, a: Gestionar, db: DB) -> e.Atencion:
+def cambiar_estado_atencion(atencion_id: uuid.UUID, datos: e.CambioEstado, a: Gestionar, db: DB) -> e.Atencion:
     ev = _evento(db, a, atencion_id, "gestionar")
     try:
         ev = servicio.cambiar_estado(db, ev, datos.estado, datos.fecha)
@@ -143,7 +143,7 @@ def cambiar_estado(atencion_id: uuid.UUID, datos: e.CambioEstado, a: Gestionar, 
 
 
 @router.post(BASE + "/{atencion_id}/cerrar", summary="Marcar como realizada, con resultados y próximo control")
-def cerrar(atencion_id: uuid.UUID, datos: e.Cierre, a: Gestionar, db: DB) -> e.Cerrada:
+def cerrar_atencion(atencion_id: uuid.UUID, datos: e.Cierre, a: Gestionar, db: DB) -> e.Cerrada:
     ev = _evento(db, a, atencion_id, "gestionar")
     try:
         ev, siguiente = servicio.cerrar(db, a.account, a.member, ev, datos.notas, datos.resultado_esperado,
@@ -184,7 +184,7 @@ def acompanar(atencion_id: uuid.UUID, datos: e.Aceptar, a: Ver, db: DB):
 
 
 @router.put(BASE + "/{atencion_id}/privacidad", summary="Marcar como privada (solo el titular)")
-def privacidad(atencion_id: uuid.UUID, datos: e.Privacidad, a: Gestionar, db: DB) -> e.Atencion:
+def privacidad_atencion(atencion_id: uuid.UUID, datos: e.Privacidad, a: Gestionar, db: DB) -> e.Atencion:
     ev = _evento(db, a, atencion_id, "gestionar")
     try:
         ev = servicio.cambiar_privacidad(db, a.ctx, ev, datos.privado, datos.cuentas)

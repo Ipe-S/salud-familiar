@@ -78,3 +78,26 @@ def test_detecta_rutas_inseguras(rutas_inseguras):
         "GET /abierta: no exige sesión",
         "GET /integrantes/{integrante_id}/sin-autorizar: no autoriza por integrante",
     ]
+
+
+def test_operation_id_unicos_para_el_cliente_generado():
+    ids = [op["operationId"] for ruta in app.openapi()["paths"].values() for op in ruta.values()]
+    assert len(ids) == len(set(ids)), sorted({i for i in ids if ids.count(i) > 1})
+
+
+def test_esquemas_sin_diccionarios_sin_tipo():
+    """El cliente Kotlin generado no puede deserializar Map<String, Any>: todo diccionario debe declarar su tipo."""
+    sin_tipo = []
+
+    def revisar(nombre, esquema):
+        if isinstance(esquema, dict):
+            if esquema.get("type") == "object" and "properties" not in esquema and esquema.get("additionalProperties", True) in (True, {}):
+                sin_tipo.append(nombre)
+            for clave, valor in esquema.items():
+                revisar(f"{nombre}.{clave}", valor)
+        elif isinstance(esquema, list):
+            for i, valor in enumerate(esquema):
+                revisar(f"{nombre}[{i}]", valor)
+
+    revisar("openapi", app.openapi()["components"]["schemas"])
+    assert sin_tipo == []

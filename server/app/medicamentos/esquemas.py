@@ -92,7 +92,7 @@ class Tratamiento(BaseModel):
 
 class Version(BaseModel):
     version: int
-    datos: dict
+    datos: dict[str, str | None] = Field(description="Valores del tratamiento en esa versión, como texto")
     cambiado_por: str | None
     cambiado: datetime
 

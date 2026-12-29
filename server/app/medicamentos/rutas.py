@@ -14,6 +14,7 @@ from app.atenciones.rutas import _nombre_cuenta
 from app.auditoria import registrar_acceso
 from app.deps import get_db
 from app.familia.dependencias import Gestionar, Ver
+from app.familia.rutas_familia import _textos
 from app.familia.rutas_integrantes import ERRORES, error
 from app.medicamentos import esquemas as e
 from app.medicamentos import horarios, servicio, textos
@@ -77,7 +78,7 @@ def _resumen_previo(datos: e.TratamientoDatos, zona: str) -> str:
 
 
 @router.post(BASE + "/resumen", summary="Resumen en lenguaje simple, sin guardar")
-def resumen(datos: e.TratamientoDatos, a: Gestionar) -> e.Resumen:
+def resumen_medicamento(datos: e.TratamientoDatos, a: Gestionar) -> e.Resumen:
     try:
         return e.Resumen(resumen=_resumen_previo(datos, a.member.timezone))
     except horarios.HorarioInvalido as exc:
@@ -85,7 +86,7 @@ def resumen(datos: e.TratamientoDatos, a: Gestionar) -> e.Resumen:
 
 
 @router.get(BASE, summary="Medicamentos del integrante, con stock")
-def listar(a: Ver, db: DB, incluir_inactivos: bool = False) -> list[e.Tratamiento]:
+def listar_medicamentos(a: Ver, db: DB, incluir_inactivos: bool = False) -> list[e.Tratamiento]:
     registrar_acceso(db, a.account.id, a.member.id, "medicamentos")
     q = select(Medication).where(Medication.member_id == a.member.id)
     if not incluir_inactivos:
@@ -94,7 +95,7 @@ def listar(a: Ver, db: DB, incluir_inactivos: bool = False) -> list[e.Tratamient
 
 
 @router.post(BASE, status_code=201, summary="Registrar un tratamiento (después de revisar el resumen)")
-def crear(datos: e.TratamientoNuevo, a: Gestionar, db: DB) -> e.Tratamiento:
+def crear_medicamento(datos: e.TratamientoNuevo, a: Gestionar, db: DB) -> e.Tratamiento:
     try:
         if not datos.confirmado:
             raise ValueError("Revisa el resumen y confirma antes de guardar: " + _resumen_previo(datos, a.member.timezone))
@@ -104,14 +105,14 @@ def crear(datos: e.TratamientoNuevo, a: Gestionar, db: DB) -> e.Tratamiento:
 
 
 @router.get(BASE + "/{medicamento_id}", summary="Detalle de un medicamento")
-def detalle(medicamento_id: uuid.UUID, a: Ver, db: DB) -> e.Tratamiento:
+def detalle_medicamento(medicamento_id: uuid.UUID, a: Ver, db: DB) -> e.Tratamiento:
     med = _med(db, a, medicamento_id)
     registrar_acceso(db, a.account.id, a.member.id, "medicamento")
     return tratamiento(db, med)
 
 
 @router.put(BASE + "/{medicamento_id}", summary="Cambiar dosis u horario (guarda la versión anterior)")
-def modificar(medicamento_id: uuid.UUID, datos: e.TratamientoCambios, a: Gestionar, db: DB):
+def modificar_medicamento(medicamento_id: uuid.UUID, datos: e.TratamientoCambios, a: Gestionar, db: DB):
     med = _med(db, a, medicamento_id)
     try:
         if not datos.confirmado:
@@ -130,7 +131,7 @@ def modificar(medicamento_id: uuid.UUID, datos: e.TratamientoCambios, a: Gestion
 
 
 @router.post(BASE + "/{medicamento_id}/estado", summary="Suspender, terminar o reactivar")
-def cambiar_estado(medicamento_id: uuid.UUID, datos: e.CambioEstado, a: Gestionar, db: DB) -> e.Tratamiento:
+def cambiar_estado_medicamento(medicamento_id: uuid.UUID, datos: e.CambioEstado, a: Gestionar, db: DB) -> e.Tratamiento:
     med = _med(db, a, medicamento_id)
     try:
         return tratamiento(db, servicio.cambiar_estado(db, a.account, med, datos.estado, datos.motivo))
@@ -139,11 +140,11 @@ def cambiar_estado(medicamento_id: uuid.UUID, datos: e.CambioEstado, a: Gestiona
 
 
 @router.get(BASE + "/{medicamento_id}/versiones", summary="Versiones anteriores del tratamiento")
-def versiones(medicamento_id: uuid.UUID, a: Ver, db: DB) -> list[e.Version]:
+def versiones_medicamento(medicamento_id: uuid.UUID, a: Ver, db: DB) -> list[e.Version]:
     med = _med(db, a, medicamento_id)
     filas = db.scalars(select(MedicationVersion).where(MedicationVersion.medication_id == med.id)
                        .order_by(MedicationVersion.version.desc()))
-    return [e.Version(version=v.version, datos=v.snapshot, cambiado_por=_nombre_cuenta(db, v.changed_by),
+    return [e.Version(version=v.version, datos=_textos(v.snapshot), cambiado_por=_nombre_cuenta(db, v.changed_by),
                       cambiado=v.changed_at) for v in filas]
 
 

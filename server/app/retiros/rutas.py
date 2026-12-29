@@ -21,7 +21,7 @@ from app.models import ContactChannel, HealthCenter, Member, Pickup, Prescriptio
 from app.retiros import esquemas as e
 from app.retiros import servicio
 
-router = APIRouter(tags=["recetas y retiros"])
+router = APIRouter(tags=["retiros"])
 DB = Annotated[Session, Depends(get_db)]
 Sesion = Annotated[SesionActual, Depends(sesion_actual)]
 NO_EXISTE = HTTPException(status.HTTP_404_NOT_FOUND, "Retiro no encontrado.")

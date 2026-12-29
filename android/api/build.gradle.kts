@@ -12,6 +12,7 @@ openApiGenerate {
     inputSpec.set(file("openapi.json").absolutePath)
     outputDir.set(generado.get().asFile.absolutePath)
     packageName.set("cl.familia.salud.api")
+    cleanupOutput.set(true)
     generateApiTests.set(false)
     generateModelTests.set(false)
     generateApiDocumentation.set(false)

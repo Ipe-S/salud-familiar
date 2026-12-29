@@ -25,7 +25,7 @@ from app.retiros import esquemas as er
 from app.retiros import servicio as retiros
 from app.retiros.rutas import retiro, vista_encargado
 
-router = APIRouter(tags=["sincronización"])
+router = APIRouter(tags=["sincronizacion"])
 SOLAPE = timedelta(minutes=2)
 
 

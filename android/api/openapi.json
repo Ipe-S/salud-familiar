@@ -1797,7 +1797,7 @@
           "atenciones"
         ],
         "summary": "Atenciones del integrante",
-        "operationId": "listar",
+        "operationId": "listar_atenciones",
         "security": [
           {
             "HTTPBearer": []
@@ -1837,7 +1837,7 @@
                   "items": {
                     "$ref": "#/components/schemas/Atencion"
                   },
-                  "title": "Response Listar"
+                  "title": "Response Listar Atenciones"
                 }
               }
             }
@@ -1859,7 +1859,7 @@
           "atenciones"
         ],
         "summary": "Registrar una atención",
-        "operationId": "crear",
+        "operationId": "crear_atencion",
         "security": [
           {
             "HTTPBearer": []
@@ -1925,7 +1925,7 @@
           "atenciones"
         ],
         "summary": "Detalle de una atención",
-        "operationId": "detalle",
+        "operationId": "detalle_atencion",
         "security": [
           {
             "HTTPBearer": []
@@ -1981,7 +1981,7 @@
           "atenciones"
         ],
         "summary": "Modificar una atención",
-        "operationId": "modificar",
+        "operationId": "modificar_atencion",
         "security": [
           {
             "HTTPBearer": []
@@ -2050,7 +2050,7 @@
           "atenciones"
         ],
         "summary": "Cambiar el estado (confirmar, reprogramar, cancelar…)",
-        "operationId": "cambiar_estado",
+        "operationId": "cambiar_estado_atencion",
         "security": [
           {
             "HTTPBearer": []
@@ -2118,7 +2118,7 @@
           "atenciones"
         ],
         "summary": "Marcar como realizada, con resultados y próximo control",
-        "operationId": "cerrar",
+        "operationId": "cerrar_atencion",
         "security": [
           {
             "HTTPBearer": []
@@ -2396,7 +2396,7 @@
           "atenciones"
         ],
         "summary": "Marcar como privada (solo el titular)",
-        "operationId": "privacidad",
+        "operationId": "privacidad_atencion",
         "security": [
           {
             "HTTPBearer": []
@@ -2572,7 +2572,7 @@
           "medicamentos"
         ],
         "summary": "Resumen en lenguaje simple, sin guardar",
-        "operationId": "resumen",
+        "operationId": "resumen_medicamento",
         "security": [
           {
             "HTTPBearer": []
@@ -2630,7 +2630,7 @@
           "medicamentos"
         ],
         "summary": "Medicamentos del integrante, con stock",
-        "operationId": "listar",
+        "operationId": "listar_medicamentos",
         "security": [
           {
             "HTTPBearer": []
@@ -2668,7 +2668,7 @@
                   "items": {
                     "$ref": "#/components/schemas/Tratamiento"
                   },
-                  "title": "Response Listar"
+                  "title": "Response Listar Medicamentos"
                 }
               }
             }
@@ -2690,7 +2690,7 @@
           "medicamentos"
         ],
         "summary": "Registrar un tratamiento (después de revisar el resumen)",
-        "operationId": "crear",
+        "operationId": "crear_medicamento",
         "security": [
           {
             "HTTPBearer": []
@@ -2748,7 +2748,7 @@
           "medicamentos"
         ],
         "summary": "Detalle de un medicamento",
-        "operationId": "detalle",
+        "operationId": "detalle_medicamento",
         "security": [
           {
             "HTTPBearer": []
@@ -2804,7 +2804,7 @@
           "medicamentos"
         ],
         "summary": "Cambiar dosis u horario (guarda la versión anterior)",
-        "operationId": "modificar",
+        "operationId": "modificar_medicamento",
         "security": [
           {
             "HTTPBearer": []
@@ -2870,7 +2870,7 @@
           "medicamentos"
         ],
         "summary": "Suspender, terminar o reactivar",
-        "operationId": "cambiar_estado",
+        "operationId": "cambiar_estado_medicamento",
         "security": [
           {
             "HTTPBearer": []
@@ -2938,7 +2938,7 @@
           "medicamentos"
         ],
         "summary": "Versiones anteriores del tratamiento",
-        "operationId": "versiones",
+        "operationId": "versiones_medicamento",
         "security": [
           {
             "HTTPBearer": []
@@ -2976,7 +2976,7 @@
                   "items": {
                     "$ref": "#/components/schemas/Version"
                   },
-                  "title": "Response Versiones"
+                  "title": "Response Versiones Medicamento"
                 }
               }
             }
@@ -3361,7 +3361,7 @@
     "/integrantes/{integrante_id}/recetas": {
       "get": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Recetas del integrante",
         "operationId": "recetas",
@@ -3411,7 +3411,7 @@
       },
       "post": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Registrar una receta y proponer sus retiros",
         "operationId": "crear_receta",
@@ -3469,7 +3469,7 @@
     "/integrantes/{integrante_id}/retiros": {
       "get": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Retiros del integrante, con pendientes",
         "operationId": "retiros",
@@ -3521,7 +3521,7 @@
     "/integrantes/{integrante_id}/retiros/{retiro_id}": {
       "patch": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Ajustar fecha, lugar o encargado",
         "operationId": "modificar_retiro",
@@ -3587,7 +3587,7 @@
     "/integrantes/{integrante_id}/retiros/{retiro_id}/resultado": {
       "post": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Registrar el resultado del retiro",
         "operationId": "resultado",
@@ -3655,7 +3655,7 @@
     "/retiros/asignados": {
       "get": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Retiros que me tocan como encargado",
         "operationId": "asignados",
@@ -3685,7 +3685,7 @@
     "/retiros/{retiro_id}": {
       "get": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Lo necesario para hacer un retiro (encargado)",
         "operationId": "ver_como_encargado",
@@ -3733,7 +3733,7 @@
     "/retiros/{retiro_id}/resultado": {
       "post": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "El encargado registra cómo le fue",
         "operationId": "resultado_encargado",
@@ -3791,7 +3791,7 @@
     "/contactos": {
       "get": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Teléfonos de orientación, reclamo y urgencia",
         "operationId": "contactos",
@@ -3819,7 +3819,7 @@
       },
       "post": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Agregar un contacto (administrador)",
         "operationId": "crear_contacto",
@@ -3865,7 +3865,7 @@
     "/contactos/{contacto_id}": {
       "put": {
         "tags": [
-          "recetas y retiros"
+          "retiros"
         ],
         "summary": "Actualizar un contacto tras revisarlo (administrador)",
         "operationId": "actualizar_contacto",
@@ -3923,7 +3923,7 @@
     "/sincronizacion": {
       "get": {
         "tags": [
-          "sincronización"
+          "sincronizacion"
         ],
         "summary": "Cambios desde el último cursor (sin cursor: copia completa)",
         "operationId": "sincronizar",
@@ -8376,9 +8376,19 @@
             "title": "Version"
           },
           "datos": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "type": "object",
-            "title": "Datos"
+            "title": "Datos",
+            "description": "Valores del tratamiento en esa versión, como texto"
           },
           "cambiado_por": {
             "anyOf": [
