@@ -28,6 +28,7 @@ TABLAS = {
     "invitation",
     "deletion_request",
     "notice",
+    "backup_run",
 }
 
 

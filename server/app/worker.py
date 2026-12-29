@@ -5,6 +5,7 @@ import time
 from sqlalchemy.orm import Session
 
 from app.cuentas import servicio
+from app import respaldos
 from app.familia import permisos
 from app.db import get_engine, ping
 from app.registro import configurar_registro
@@ -35,6 +36,7 @@ def main() -> None:
                 with Session(get_engine()) as db:
                     servicio.cleanup(db)
                     permisos.revisar_mayoria(db)
+                    respaldos.revisar(db)
             except Exception as e:
                 log.error("falló el mantenimiento periódico: %s", type(e).__name__)
         vuelta += 1

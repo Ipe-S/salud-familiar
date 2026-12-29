@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import respaldos
 from app.cuentas import servicio as cuentas
 from app.cuentas.dependencias import SesionActual, sesion_actual
 from app.cuentas.esquemas import Sesion
@@ -77,7 +78,12 @@ def usar_invitacion(datos: e.InvitacionUso, db: DB) -> Sesion:
     return _sesion(tokens)
 
 
-MENSAJES = {permisos.AVISO_MAYORIA: "{nombre} cumplió 18 años. Revisen juntos quién puede ver y gestionar su información."}
+MENSAJES = {
+    permisos.AVISO_MAYORIA: "{nombre} cumplió 18 años. Revisen juntos quién puede ver y gestionar su información.",
+    respaldos.AVISO_FALLO: "Falló el último respaldo. Revisa el servidor y el disco de respaldo hoy mismo.",
+    respaldos.AVISO_ATRASADO: "No hay un respaldo correcto en las últimas 36 horas. Revisa el servidor.",
+    respaldos.AVISO_EXTERNO: "La copia fuera de casa tiene más de 7 días. Revisa el destino externo.",
+}
 
 
 @router.get("/avisos", summary="Avisos de la cuenta")

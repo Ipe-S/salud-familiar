@@ -53,7 +53,7 @@ services:
   api:
     <<: *servidor
     ports:
-      - "127.0.0.1:8090:8000"
+      - "127.0.0.1:${API_PORT:-8090}:8000"
     networks:
       - interna
       - publicacion

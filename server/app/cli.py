@@ -7,6 +7,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
+from app import respaldos
 from app.cuentas import servicio
 from app.db import get_engine
 
@@ -51,6 +52,12 @@ def _codigo(db: Session, args: argparse.Namespace) -> None:
     print(f"Sirve una sola vez y vence en {minutos} minutos.")
 
 
+def _registrar_respaldo(db: Session, args: argparse.Namespace) -> None:
+    respaldos.registrar(db, args.destino, args.estado == "ok", args.tamano,
+                        None if args.verificacion is None else args.verificacion == "ok", args.error)
+    print(f"Respaldo {args.destino} registrado: {args.estado}.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="Administración de cuentas.")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -71,6 +78,14 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(nombre, help=ayuda)
         p.add_argument("--usuario", required=True)
         p.set_defaults(func=func)
+
+    resp = sub.add_parser("registrar-respaldo", help="Lo usa el script de respaldo para informar el resultado.")
+    resp.add_argument("--destino", required=True, choices=["local", "externo"])
+    resp.add_argument("--estado", required=True, choices=["ok", "fallo"])
+    resp.add_argument("--tamano", type=int, help="Bytes agregados al repositorio")
+    resp.add_argument("--verificacion", choices=["ok", "fallo"], help="Resultado de restic check")
+    resp.add_argument("--error", help="Código corto del paso que falló, sin datos personales")
+    resp.set_defaults(func=_registrar_respaldo)
 
     args = parser.parse_args(argv)
     with Session(get_engine()) as db:

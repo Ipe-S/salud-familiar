@@ -64,3 +64,7 @@ Ver `tailscale/README.md`.
 ## Cuentas
 
 Altas, bajas y recuperación de acceso: ver `../docs/cuentas.md`.
+
+## Respaldo y restauración
+
+Configuración diaria: `respaldo/README.md`. Restauración completa: `../docs/restauracion.md`.

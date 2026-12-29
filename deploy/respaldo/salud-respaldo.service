@@ -1,0 +1,10 @@
+[Unit]
+Description=Respaldo cifrado de Salud Familiar
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/mnt/datos/salud-familiar/repo/deploy/respaldo/respaldar.sh respaldar
+Nice=10
+IOSchedulingClass=idle

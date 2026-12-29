@@ -246,3 +246,18 @@ class Notice(Base):
     kind: Mapped[str] = mapped_column(Text)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()
+
+
+class BackupRun(Base):
+    """Resultado de cada respaldo. `error` es un código corto, nunca un mensaje con datos."""
+
+    __tablename__ = "backup_run"
+    __table_args__ = (CheckConstraint("destination IN ('local', 'externo')", name="destination"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    destination: Mapped[str] = mapped_column(Text)
+    finished_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    ok: Mapped[bool] = mapped_column(Boolean)
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    integrity_ok: Mapped[bool | None] = mapped_column(Boolean)
+    error: Mapped[str | None] = mapped_column(Text)
