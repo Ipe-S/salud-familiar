@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -74,4 +75,17 @@ fun Confirmar(pregunta: String, textoConfirmar: String, confirmar: () -> Unit, c
             TextButton(cancelar, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cancelar)) }
         },
     )
+}
+
+/** Casilla con toda la fila tocable (al menos 48 dp), como el resto de los controles. */
+@Composable
+fun Casilla(texto: String, marcada: Boolean, cambiar: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(value = marcada, role = Role.Checkbox, onValueChange = cambiar),
+    ) {
+        androidx.compose.material3.Checkbox(checked = marcada, onCheckedChange = null)
+        Text(texto, modifier = Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+    }
 }

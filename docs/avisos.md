@@ -1,0 +1,56 @@
+# Avisos y alarmas: configuración por marca
+
+Guía de la tarea 5.6 de `atenciones-y-medicamentos`. Síguela en cada teléfono recién instalado: muchas marcas detienen las apps en segundo plano y, sin estos ajustes, una alarma de medicamento puede no sonar.
+
+## Cómo funcionan los avisos
+
+| Capa | Necesita red | Para qué |
+| --- | --- | --- |
+| Alarma local | No | Tomas de medicamentos ya sincronizadas. Suena en modo avión y con el servidor apagado |
+| Sincronización cada 15 minutos | Sí (Tailscale) | Trae cambios de otros familiares y reprograma las alarmas |
+| Push de Firebase | Sí | Avisos inmediatos (escalamiento, cambios). Solo dice "Hay un aviso familiar"; el detalle se ve en la app |
+
+En la pantalla bloqueada las alarmas muestran "Hay un aviso familiar". El nombre del medicamento aparece al desbloquear.
+
+## Paso 1: permisos de la app (todas las marcas)
+
+1. Abre la app, ve a la pestaña **Avisos** y deja los tres puntos en "Listo": notificaciones, alarmas a la hora exacta y sin restricción de batería.
+2. Toca **Probar una alarma**, bloquea el teléfono y espera un minuto. Debe sonar con sonido de alarma.
+3. Mientras falte un permiso, la app muestra arriba el aviso "Las alarmas podrían no sonar".
+
+## Paso 2: ahorro de energía de la marca
+
+Los menús cambian según la versión. Si no encuentras una opción, busca "batería" o "inicio automático" en los ajustes.
+
+| Marca | Ajustes |
+| --- | --- |
+| **Samsung** (One UI) | Ajustes > Batería > Límites de uso en segundo plano: agrega Salud Familiar a **Apps que nunca se suspenden**. Ajustes > Apps > Salud Familiar > Batería: **Sin restricciones** |
+| **Xiaomi, Redmi, POCO** (MIUI / HyperOS) | Ajustes > Apps > Administrar apps > Salud Familiar: activa **Inicio automático** y en Ahorro de batería elige **Sin restricciones**. En Recientes, mantén presionada la app y toca el candado |
+| **Huawei, Honor** (EMUI / MagicOS) | Ajustes > Batería > Inicio de apps > Salud Familiar: **Administrar manualmente** y activa inicio automático, inicio secundario y ejecución en segundo plano |
+| **Motorola** | Ajustes > Apps > Salud Familiar > Batería: **Sin restricciones**. Desactiva la batería adaptable si las alarmas se atrasan |
+| **OPPO, realme, OnePlus** (ColorOS / OxygenOS) | Ajustes > Batería > Uso de batería de apps > Salud Familiar: permite **actividad en segundo plano** e **inicio automático** |
+| **Google Pixel** y Android sin modificar | Basta el paso 1 |
+
+## Paso 3: comprobar
+
+1. Reinicia el teléfono, desbloquéalo y **no abras la app**. Pide a un familiar que confirme la próxima alarma programada en tu horario o espera una toma: debe sonar.
+2. Pon el teléfono en **modo avión** antes de una toma: debe sonar igual.
+3. Anota en esta tabla los teléfonos verificados:
+
+| Teléfono | Android | Fecha | Alarma tras reinicio | Modo avión |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+
+## Push con Firebase (administrador)
+
+El servidor envía push solo si tiene credenciales de Firebase Cloud Messaging. Sin ellas, la app igual se entera por la sincronización cada 15 minutos.
+
+1. Crea un proyecto gratuito en la consola de Firebase y agrega una app Android con el paquete `cl.familia.salud`.
+2. En Configuración del proyecto > Cuentas de servicio, genera una clave privada (archivo JSON).
+3. En el servidor, guárdala como secreto, fuera de git:
+   ```bash
+   install -m 600 clave-firebase.json /mnt/datos/salud-familiar/repo/deploy/secrets/fcm.json
+   ```
+4. En `deploy/.env` agrega `FCM_PROYECTO=<id del proyecto>` y reinicia el worker. Su registro debe decir "push activado".
+
+La app todavía no incluye el SDK de Firebase. Hace falta el archivo `google-services.json` del proyecto para integrarlo; hasta entonces, los avisos llegan por la sincronización periódica.

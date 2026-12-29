@@ -13,7 +13,7 @@
 - [x] 2.1 Implementar tratamientos versionados y movimientos de stock; verificar que el stock coincide tras retiro, toma, ajuste y pérdida
 - [x] 2.2 Implementar el generador de tomas con identificador determinista; verificar los cambios de hora de Chile, año bisiesto e intervalos de 8 horas
 - [x] 2.3 Implementar confirmación, omisión y protección contra doble toma; verificar dos confirmaciones simultáneas
-- [ ] 2.4 Crear pantallas con resumen previo al guardado; verificar que ningún texto sugiere dosis o conducta clínica
+- [x] 2.4 Crear pantallas con resumen previo al guardado; verificar que ningún texto sugiere dosis o conducta clínica
 
 ## 3. Recetas y retiros
 

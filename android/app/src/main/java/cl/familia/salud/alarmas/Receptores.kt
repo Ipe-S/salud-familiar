@@ -15,6 +15,10 @@ import kotlinx.coroutines.launch
 class ReceptorAccion : BroadcastReceiver() {
     override fun onReceive(contexto: Context, intent: Intent) {
         val alarma = alarmaDe(intent) ?: return
+        if (alarma.tomaId.startsWith("prueba:")) {
+            NotificationManagerCompat.from(contexto).cancel(alarma.tomaId.hashCode())
+            return
+        }
         val pendiente = goAsync()
         NotificationManagerCompat.from(contexto).cancel(alarma.tomaId.hashCode())
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

@@ -38,8 +38,6 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    enviador = outbox.construir_enviador()
-    log.info("push %s", "activado" if enviador else "desactivado (sin credenciales de FCM)")
     log.info("worker iniciado")
     vuelta = 0
     while not stopping:
@@ -49,7 +47,6 @@ def main() -> None:
             _tarea("recordatorios", recordatorios.revisar)
             _tarea("escalamiento", escalamiento.revisar)
             _tarea("encolar_push", outbox.encolar)
-            _tarea("enviar_push", lambda db: outbox.entregar(db, enviador))
             if vuelta % CLEANUP_EVERY == 0:
                 _tarea("limpieza", servicio.cleanup)
                 _tarea("idempotencia", idempotencia.limpiar)

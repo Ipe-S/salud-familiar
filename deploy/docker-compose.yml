@@ -69,6 +69,26 @@ services:
     networks:
       - interna
 
+  # Opcional: docker compose --profile push up -d. Único servicio con salida a internet, solo hacia FCM.
+  push:
+    <<: *servidor
+    profiles: ["push"]
+    command: ["python", "-m", "app.avisos.servicio_push"]
+    environment:
+      DB_HOST: db
+      DB_NAME: salud
+      DB_USER: salud
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      TZ: America/Santiago
+      FCM_PROYECTO: ${FCM_PROYECTO:-}
+      FCM_CREDENCIALES_FILE: /run/secrets/fcm
+    secrets:
+      - db_password
+      - fcm
+    networks:
+      - interna
+      - publicacion
+
 networks:
   interna:
     internal: true
@@ -80,3 +100,5 @@ volumes:
 secrets:
   db_password:
     file: ./secrets/db_password.txt
+  fcm:
+    file: ./secrets/fcm.json

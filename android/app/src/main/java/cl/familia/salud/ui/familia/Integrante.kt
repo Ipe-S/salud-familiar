@@ -22,7 +22,13 @@ import cl.familia.salud.ui.textoPrevision
 import cl.familia.salud.ui.textoTipoCentro
 
 @Composable
-fun PantallaIntegrante(vm: CargaViewModel<Ficha>, verPermisos: () -> Unit, volver: () -> Unit, modifier: Modifier = Modifier) {
+fun PantallaIntegrante(
+    vm: CargaViewModel<Ficha>,
+    verPermisos: () -> Unit,
+    volver: () -> Unit,
+    modifier: Modifier = Modifier,
+    verMedicamentos: (() -> Unit)? = null,
+) {
     Cargable(vm) { f ->
         Pantalla(modifier) {
             BotonVolver(volver)
@@ -51,6 +57,7 @@ fun PantallaIntegrante(vm: CargaViewModel<Ficha>, verPermisos: () -> Unit, volve
                     }
                 }
             }
+            if (f.acceso != Ficha.Acceso.basico && verMedicamentos != null) BotonSecundario("Medicamentos", verMedicamentos)
             BotonSecundario(stringResource(R.string.quien_puede_ver), verPermisos)
         }
     }
