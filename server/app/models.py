@@ -12,6 +12,7 @@ from sqlalchemy import (
     Index,
     Integer,
     MetaData,
+    Numeric,
     Text,
     UniqueConstraint,
     func,
@@ -354,3 +355,93 @@ class CareEventShare(Base):
 
     event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("care_event.id", ondelete="CASCADE"), primary_key=True)
     account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"), primary_key=True)
+
+
+MEDICATION_STATUSES = ("activo", "suspendido", "terminado")
+DOSE_STATUSES = ("tomada", "pospuesta", "omitida")
+STOCK_KINDS = ("retiro", "compra", "toma", "ajuste", "perdida")
+
+
+class Medication(Base):
+    """Tratamiento vigente. El horario es una regla local (design D3); las versiones anteriores
+    quedan en medication_version."""
+
+    __tablename__ = "medication"
+    __table_args__ = (
+        CheckConstraint(f"status IN {MEDICATION_STATUSES}", name="status"),
+        CheckConstraint("units_per_dose > 0", name="units_per_dose"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(Text)
+    active_ingredient: Mapped[str | None] = mapped_column(Text)
+    presentation: Mapped[str | None] = mapped_column(Text)
+    dose_text: Mapped[str] = mapped_column(Text)
+    units_per_dose: Mapped[float] = mapped_column(Numeric(8, 2), server_default=text("1"))
+    route: Mapped[str | None] = mapped_column(Text)
+    critical: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    instructions: Mapped[str | None] = mapped_column(Text)
+    schedule: Mapped[dict] = mapped_column(JSONB)
+    timezone: Mapped[str] = mapped_column(Text, server_default="America/Santiago")
+    starts_on: Mapped[date] = mapped_column(Date)
+    ends_on: Mapped[date | None] = mapped_column(Date)
+    permanent: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    low_stock_days: Mapped[int] = mapped_column(Integer, server_default=text("7"))
+    status: Mapped[str] = mapped_column(Text, server_default="activo")
+    status_reason: Mapped[str | None] = mapped_column(Text)
+    status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = created_at()
+
+
+class MedicationVersion(Base):
+    """Copia del tratamiento antes de cada cambio de dosis, horario o estado."""
+
+    __tablename__ = "medication_version"
+
+    medication_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("medication.id", ondelete="CASCADE"), primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    snapshot: Mapped[dict] = mapped_column(JSONB)
+    changed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Dose(Base):
+    """Registro de una toma. El id es determinista (medicamento + fecha + hora), igual en el teléfono."""
+
+    __tablename__ = "dose"
+    __table_args__ = (CheckConstraint(f"status IN {DOSE_STATUSES}", name="status"),)
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    medication_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("medication.id", ondelete="CASCADE"), index=True)
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    status: Mapped[str] = mapped_column(Text)
+    postponed_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    registered_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    registered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class StockMovement(Base):
+    """El stock es la suma de movimientos, no un número editable (design D5)."""
+
+    __tablename__ = "stock_movement"
+    __table_args__ = (
+        CheckConstraint(f"kind IN {STOCK_KINDS}", name="kind"),
+        CheckConstraint("kind = 'ajuste' OR quantity >= 0", name="quantity"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    medication_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("medication.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    quantity: Mapped[float] = mapped_column(Numeric(10, 2))
+    dose_id: Mapped[str | None] = mapped_column(ForeignKey("dose.id", ondelete="SET NULL"), unique=True)
+    note: Mapped[str | None] = mapped_column(Text)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = created_at()

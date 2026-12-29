@@ -32,6 +32,10 @@ TABLAS = {
     "therapy_series",
     "care_event",
     "care_event_share",
+    "medication",
+    "medication_version",
+    "dose",
+    "stock_movement",
 }
 
 

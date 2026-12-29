@@ -2027,7 +2027,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CambioEstado"
+                "$ref": "#/components/schemas/app__atenciones__esquemas__CambioEstado"
               }
             }
           }
@@ -2494,6 +2494,798 @@
                 "schema": {
                   "$ref": "#/components/schemas/Serie"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos/resumen": {
+      "post": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Resumen en lenguaje simple, sin guardar",
+        "operationId": "resumen",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TratamientoDatos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resumen"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos": {
+      "get": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Medicamentos del integrante, con stock",
+        "operationId": "listar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          },
+          {
+            "name": "incluir_inactivos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Incluir Inactivos"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tratamiento"
+                  },
+                  "title": "Response Listar"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Registrar un tratamiento (después de revisar el resumen)",
+        "operationId": "crear",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TratamientoNuevo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tratamiento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos/{medicamento_id}": {
+      "get": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Detalle de un medicamento",
+        "operationId": "detalle",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tratamiento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Cambiar dosis u horario (guarda la versión anterior)",
+        "operationId": "modificar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TratamientoCambios"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos/{medicamento_id}/estado": {
+      "post": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Suspender, terminar o reactivar",
+        "operationId": "cambiar_estado",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__medicamentos__esquemas__CambioEstado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tratamiento"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos/{medicamento_id}/versiones": {
+      "get": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Versiones anteriores del tratamiento",
+        "operationId": "versiones",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Version"
+                  },
+                  "title": "Response Versiones"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos/{medicamento_id}/stock": {
+      "get": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Stock en casa y días que alcanza",
+        "operationId": "ver_stock",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stock"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Registrar retiro, compra, ajuste o pérdida",
+        "operationId": "mover_stock",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovimientoNuevo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stock"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos/{medicamento_id}/tomas": {
+      "get": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Tomas previstas y su registro",
+        "operationId": "ver_tomas",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Toma"
+                  },
+                  "title": "Response Ver Tomas"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos/{medicamento_id}/tomas/{toma_id}": {
+      "put": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Confirmar, posponer u omitir una toma",
+        "operationId": "registrar_toma",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "toma_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Toma Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroToma"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "La toma ya fue confirmada por otra persona"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/medicamentos/{medicamento_id}/usos": {
+      "post": {
+        "tags": [
+          "medicamentos"
+        ],
+        "summary": "Registrar un uso (según necesidad)",
+        "operationId": "registrar_uso",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "medicamento_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Medicamento Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Uso"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -3376,41 +4168,6 @@
         ],
         "title": "Aviso"
       },
-      "CambioEstado": {
-        "properties": {
-          "estado": {
-            "type": "string",
-            "enum": [
-              "por_agendar",
-              "lista_espera",
-              "agendada",
-              "confirmada",
-              "realizada",
-              "inasistencia",
-              "cancelada",
-              "reprogramada"
-            ],
-            "title": "Estado"
-          },
-          "fecha": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fecha"
-          }
-        },
-        "type": "object",
-        "required": [
-          "estado"
-        ],
-        "title": "CambioEstado"
-      },
       "Centro": {
         "properties": {
           "nombre": {
@@ -4101,6 +4858,100 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "Horario": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "horas",
+              "intervalo",
+              "ciclo",
+              "segun_necesidad"
+            ],
+            "title": "Tipo"
+          },
+          "horas": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas",
+            "description": "Horas locales HH:MM, por ejemplo [\"08:00\", \"20:00\"]"
+          },
+          "dias": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias"
+          },
+          "cada_horas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cada Horas"
+          },
+          "desde": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desde",
+            "description": "Primera toma de un intervalo, con zona: 2027-01-15T08:00:00-03:00"
+          },
+          "dias_activos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Activos"
+          },
+          "dias_descanso": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Descanso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "Horario",
+        "description": "`horas`: horas fijas (opcional `dias` 1=lunes…7=domingo). `intervalo`: `cada_horas` desde `desde`.\n`ciclo`: `horas` con `dias_activos` y `dias_descanso`. `segun_necesidad`: sin horario ni alarmas."
+      },
       "Ingreso": {
         "properties": {
           "usuario": {
@@ -4333,6 +5184,70 @@
           "dispositivo"
         ],
         "title": "InvitacionUso"
+      },
+      "MovimientoNuevo": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "retiro",
+              "compra",
+              "ajuste",
+              "perdida"
+            ],
+            "title": "Tipo"
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad"
+          },
+          "contada": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contada",
+            "description": "Solo para ajuste: unidades contadas en casa"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "MovimientoNuevo"
       },
       "Permiso": {
         "properties": {
@@ -4576,6 +5491,37 @@
         ],
         "title": "Privacidad"
       },
+      "RegistroToma": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "tomada",
+              "pospuesta",
+              "omitida"
+            ],
+            "title": "Estado"
+          },
+          "hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hasta",
+            "description": "Solo para pospuesta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "RegistroToma"
+      },
       "Renovacion": {
         "properties": {
           "token_renovacion": {
@@ -4603,6 +5549,19 @@
           "aviso"
         ],
         "title": "Resultado"
+      },
+      "Resumen": {
+        "properties": {
+          "resumen": {
+            "type": "string",
+            "title": "Resumen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resumen"
+        ],
+        "title": "Resumen"
       },
       "Seguro": {
         "properties": {
@@ -4801,6 +5760,731 @@
         ],
         "title": "SolicitudRecuperacion"
       },
+      "Stock": {
+        "properties": {
+          "stock": {
+            "type": "string",
+            "title": "Stock"
+          },
+          "dias_restantes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Restantes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stock",
+          "dias_restantes"
+        ],
+        "title": "Stock"
+      },
+      "Toma": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "prevista": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Prevista"
+          },
+          "estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "tomada",
+                  "pospuesta",
+                  "omitida"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado"
+          },
+          "pospuesta_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pospuesta Hasta"
+          },
+          "registrada_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registrada Por"
+          },
+          "registrada": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registrada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "prevista",
+          "estado",
+          "pospuesta_hasta",
+          "registrada_por",
+          "registrada"
+        ],
+        "title": "Toma"
+      },
+      "Tratamiento": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "integrante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Integrante Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "principio_activo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Principio Activo"
+          },
+          "presentacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presentacion"
+          },
+          "dosis": {
+            "type": "string",
+            "title": "Dosis"
+          },
+          "unidades_por_toma": {
+            "type": "string",
+            "title": "Unidades Por Toma"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via"
+          },
+          "critico": {
+            "type": "boolean",
+            "title": "Critico"
+          },
+          "indicaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicaciones"
+          },
+          "horario": {
+            "$ref": "#/components/schemas/Horario"
+          },
+          "zona_horaria": {
+            "type": "string",
+            "title": "Zona Horaria"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Inicio"
+          },
+          "termino": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termino"
+          },
+          "permanente": {
+            "type": "boolean",
+            "title": "Permanente"
+          },
+          "aviso_stock_dias": {
+            "type": "integer",
+            "title": "Aviso Stock Dias"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "suspendido",
+              "terminado"
+            ],
+            "title": "Estado"
+          },
+          "motivo_estado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Estado"
+          },
+          "resumen": {
+            "type": "string",
+            "title": "Resumen"
+          },
+          "stock": {
+            "type": "string",
+            "title": "Stock"
+          },
+          "dias_restantes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Restantes"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "actualizado": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Actualizado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "integrante_id",
+          "nombre",
+          "principio_activo",
+          "presentacion",
+          "dosis",
+          "unidades_por_toma",
+          "via",
+          "critico",
+          "indicaciones",
+          "horario",
+          "zona_horaria",
+          "inicio",
+          "termino",
+          "permanente",
+          "aviso_stock_dias",
+          "estado",
+          "motivo_estado",
+          "resumen",
+          "stock",
+          "dias_restantes",
+          "version",
+          "actualizado"
+        ],
+        "title": "Tratamiento"
+      },
+      "TratamientoCambios": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "principio_activo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Principio Activo"
+          },
+          "presentacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presentacion",
+            "description": "Por ejemplo: comprimido 50 mg"
+          },
+          "dosis": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Dosis",
+            "description": "Tal como la indica la receta: «1 comprimido»"
+          },
+          "unidades_por_toma": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unidades Por Toma",
+            "description": "Para descontar del stock",
+            "default": "1"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via"
+          },
+          "critico": {
+            "type": "boolean",
+            "title": "Critico",
+            "description": "Si una toma sin confirmar debe avisar a los cuidadores",
+            "default": false
+          },
+          "indicaciones": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicaciones"
+          },
+          "horario": {
+            "$ref": "#/components/schemas/Horario"
+          },
+          "zona_horaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Horaria"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Inicio"
+          },
+          "termino": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termino"
+          },
+          "permanente": {
+            "type": "boolean",
+            "title": "Permanente",
+            "default": false
+          },
+          "aviso_stock_dias": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Aviso Stock Dias",
+            "default": 7
+          },
+          "confirmado": {
+            "type": "boolean",
+            "title": "Confirmado",
+            "description": "Debe ser true: se guarda solo después de revisar el resumen",
+            "default": false
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "dosis",
+          "horario",
+          "inicio",
+          "version"
+        ],
+        "title": "TratamientoCambios"
+      },
+      "TratamientoDatos": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "principio_activo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Principio Activo"
+          },
+          "presentacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presentacion",
+            "description": "Por ejemplo: comprimido 50 mg"
+          },
+          "dosis": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Dosis",
+            "description": "Tal como la indica la receta: «1 comprimido»"
+          },
+          "unidades_por_toma": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unidades Por Toma",
+            "description": "Para descontar del stock",
+            "default": "1"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via"
+          },
+          "critico": {
+            "type": "boolean",
+            "title": "Critico",
+            "description": "Si una toma sin confirmar debe avisar a los cuidadores",
+            "default": false
+          },
+          "indicaciones": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicaciones"
+          },
+          "horario": {
+            "$ref": "#/components/schemas/Horario"
+          },
+          "zona_horaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Horaria"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Inicio"
+          },
+          "termino": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termino"
+          },
+          "permanente": {
+            "type": "boolean",
+            "title": "Permanente",
+            "default": false
+          },
+          "aviso_stock_dias": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Aviso Stock Dias",
+            "default": 7
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "dosis",
+          "horario",
+          "inicio"
+        ],
+        "title": "TratamientoDatos"
+      },
+      "TratamientoNuevo": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "principio_activo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Principio Activo"
+          },
+          "presentacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presentacion",
+            "description": "Por ejemplo: comprimido 50 mg"
+          },
+          "dosis": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Dosis",
+            "description": "Tal como la indica la receta: «1 comprimido»"
+          },
+          "unidades_por_toma": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unidades Por Toma",
+            "description": "Para descontar del stock",
+            "default": "1"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via"
+          },
+          "critico": {
+            "type": "boolean",
+            "title": "Critico",
+            "description": "Si una toma sin confirmar debe avisar a los cuidadores",
+            "default": false
+          },
+          "indicaciones": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicaciones"
+          },
+          "horario": {
+            "$ref": "#/components/schemas/Horario"
+          },
+          "zona_horaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Horaria"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Inicio"
+          },
+          "termino": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termino"
+          },
+          "permanente": {
+            "type": "boolean",
+            "title": "Permanente",
+            "default": false
+          },
+          "aviso_stock_dias": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Aviso Stock Dias",
+            "default": 7
+          },
+          "confirmado": {
+            "type": "boolean",
+            "title": "Confirmado",
+            "description": "Debe ser true: se guarda solo después de revisar el resumen",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "dosis",
+          "horario",
+          "inicio"
+        ],
+        "title": "TratamientoNuevo"
+      },
+      "Uso": {
+        "properties": {
+          "hora": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Hora"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hora"
+        ],
+        "title": "Uso"
+      },
       "UsoRecuperacion": {
         "properties": {
           "usuario": {
@@ -4862,6 +6546,108 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Version": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "datos": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Datos"
+          },
+          "cambiado_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cambiado Por"
+          },
+          "cambiado": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cambiado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "datos",
+          "cambiado_por",
+          "cambiado"
+        ],
+        "title": "Version"
+      },
+      "app__atenciones__esquemas__CambioEstado": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "por_agendar",
+              "lista_espera",
+              "agendada",
+              "confirmada",
+              "realizada",
+              "inasistencia",
+              "cancelada",
+              "reprogramada"
+            ],
+            "title": "Estado"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "CambioEstado"
+      },
+      "app__medicamentos__esquemas__CambioEstado": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "suspendido",
+              "terminado"
+            ],
+            "title": "Estado"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "CambioEstado"
       }
     },
     "securitySchemes": {

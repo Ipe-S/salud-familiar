@@ -5,12 +5,14 @@ así que si una de las dos escrituras falla, se revierten ambas."""
 
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import event, inspect
 from sqlalchemy.orm import Session
 
 from app.models import (
-    AccessGrant, AuditEvent, CareEvent, HealthCoverage, Member, MemberHealthCenter, SupplementaryInsurance, TherapySeries,
+    AccessGrant, AuditEvent, CareEvent, Dose, HealthCoverage, Medication, Member, MemberHealthCenter,
+    SupplementaryInsurance, TherapySeries,
 )
 
 AUDITADOS = {
@@ -21,6 +23,8 @@ AUDITADOS = {
     AccessGrant: "permiso",
     CareEvent: "atencion",
     TherapySeries: "serie_terapia",
+    Medication: "medicamento",
+    Dose: "toma",
 }
 IGNORADOS = {"created_at", "updated_at", "version"}
 ACTOR = "actor"
@@ -32,6 +36,8 @@ def asignar_actor(db: Session, account_id: uuid.UUID | None) -> None:
 
 def _valor(v):
     if isinstance(v, uuid.UUID):
+        return str(v)
+    if isinstance(v, Decimal):
         return str(v)
     if isinstance(v, date | datetime):
         return v.isoformat()
