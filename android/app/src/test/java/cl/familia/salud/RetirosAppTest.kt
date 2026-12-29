@@ -98,3 +98,13 @@ class RecetaTest {
         org.junit.Assert.assertTrue(cl.familia.salud.ui.retiros.cuerpoReceta("simple", "1-3-2030", "31-8-2030", "30", null, mapOf(MED to "60")).isFailure)
     }
 }
+
+class StockTest {
+    @org.junit.Test
+    fun `el ajuste envia lo contado y los demas una cantidad positiva`() {
+        org.junit.Assert.assertEquals("""{"tipo":"ajuste","contada":"0"}""", cl.familia.salud.ui.medicamentos.cuerpoMovimiento("ajuste", "0").getOrThrow())
+        org.junit.Assert.assertEquals("""{"tipo":"compra","cantidad":"30"}""", cl.familia.salud.ui.medicamentos.cuerpoMovimiento("compra", "30").getOrThrow())
+        org.junit.Assert.assertTrue(cl.familia.salud.ui.medicamentos.cuerpoMovimiento("perdida", "0").isFailure)
+        org.junit.Assert.assertTrue(cl.familia.salud.ui.medicamentos.cuerpoMovimiento("compra", "muchas").isFailure)
+    }
+}

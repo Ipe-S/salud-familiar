@@ -159,7 +159,8 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     PantallaMedicamentos(dao, id, i?.nombre.orEmpty(), i?.acceso == "gestionar",
                         { med, toma, estado -> c.tomas.registrar(id, med, toma, estado, null); TrabajoSincronizacion.ahora(contexto) },
                         { nav.navigate("nuevo-tratamiento/$id") }, { nav.popBackStack() }, i?.ultimoContacto,
-                        { nav.navigate("nueva-receta/$id") })
+                        { nav.navigate("nueva-receta/$id") },
+                        { med, cuerpo, que -> encolar("POST", "/integrantes/$id/medicamentos/$med/stock", cuerpo, que) })
                 }
                 composable("nuevo-tratamiento/{id}", arguments = ID) { e ->
                     val id = UUID.fromString(e.arguments?.getString("id"))

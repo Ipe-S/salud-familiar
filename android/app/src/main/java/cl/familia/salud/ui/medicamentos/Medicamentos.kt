@@ -77,6 +77,7 @@ fun PantallaMedicamentos(
     volver: () -> Unit,
     ultimoContacto: Long? = null,
     nuevaReceta: (() -> Unit)? = null,
+    moverStock: (suspend (medicamento: String, cuerpo: String, descripcion: String) -> Unit)? = null,
 ) {
     val locales by dao.medicamentos(integranteId).collectAsState(emptyList())
     var version by remember { mutableIntStateOf(0) }
@@ -102,6 +103,9 @@ fun PantallaMedicamentos(
                 t.indicaciones?.let { Text("Indicaciones de la receta: $it") }
                 Text("En casa: ${t.stock.substringBefore(".")}" + (t.diasRestantes?.let { ", alcanza para unos $it días" } ?: ""))
                 if (t.horario.tipo.value == "segun_necesidad") Text(TextosMedicamentos.SEGUN_NECESIDAD)
+                if (puedeGestionar && moverStock != null) RegistroStock { cuerpo, que ->
+                    alcance.launch { moverStock(t.id.toString(), cuerpo, "Stock de ${t.nombre}: $que") }
+                }
                 tomasDeHoy(t).forEach { p ->
                     val registro = registros[p.id]
                     Text(textoToma(p, registro, t.zonaHoraria), style = MaterialTheme.typography.titleMedium)
