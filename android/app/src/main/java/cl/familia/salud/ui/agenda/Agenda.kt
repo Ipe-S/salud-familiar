@@ -145,6 +145,7 @@ fun PantallaAtencion(
     puedeGestionar: Boolean,
     accion: suspend (metodo: String, ruta: String, cuerpo: String?, descripcion: String) -> Unit,
     volver: () -> Unit,
+    esTitular: Boolean = false,
 ) {
     val alcance = rememberCoroutineScope()
     var aviso by remember { mutableStateOf<String?>(null) }
@@ -182,6 +183,12 @@ fun PantallaAtencion(
             })
         }
         if (puedeGestionar) AccionesAtencion(a) { m, r, c, d -> enviar(m, r, c, d, "Listo. Se enviará al servidor.") }
+        if (esTitular) {
+            Text(if (a.privado) "Privada: solo la ves tú." else "La ven quienes tienen acceso a tu información.")
+            BotonSecundario(if (a.privado) "Quitar la privacidad" else "Hacer privada", {
+                enviar("PUT", "$base/privacidad", """{"privado":${!a.privado}}""", "Privacidad de la atención", "Listo. Se enviará al servidor.")
+            })
+        }
     }
 }
 

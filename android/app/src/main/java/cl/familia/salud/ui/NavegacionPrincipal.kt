@@ -72,6 +72,9 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
     val alcance = rememberCoroutineScope()
     var salir by remember { mutableIntStateOf(-1) }
     var documentoAbierto by remember { mutableStateOf<cl.familia.salud.api.models.Documento?>(null) }
+    val miIntegrante by androidx.compose.runtime.produceState<String?>(null) {
+        value = (llamar { repo.cuentas.cuentaActual() } as? cl.familia.salud.datos.Resultado.Ok)?.valor?.integranteId?.toString()
+    }
     val actual by nav.currentBackStackEntryAsState()
     val integrantes by dao.integrantes().collectAsState(emptyList())
     suspend fun encolar(metodo: String, ruta: String, cuerpo: String?, descripcion: String) {
@@ -100,7 +103,7 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                         value = dao.atenciones().firstOrNull { it.id == id }
                     }
                     val gestiona = integrantes.any { it.id == local?.integranteId && it.acceso == "gestionar" }
-                    PantallaAtencion(local, gestiona, ::encolar) { nav.popBackStack() }
+                    PantallaAtencion(local, gestiona, ::encolar, { nav.popBackStack() }, local?.integranteId == miIntegrante)
                 }
                 composable("nueva-atencion") {
                     PantallaNuevaAtencion(integrantes, { n ->
