@@ -51,6 +51,7 @@ TABLAS = {
     "ges_problem",
     "ges_case",
     "ges_stage",
+    "notice_preference",
 }
 
 

@@ -14,12 +14,13 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app import clock
+from app.avisos import preferencias
 from app.models import Device, Notice, NotificationOutbox
 
 log = logging.getLogger("avisos")
 TITULO = "Salud Familiar"
 TEXTO = "Hay un aviso familiar."
-CRITICOS = {"toma_sin_confirmacion"}
+CRITICOS = {"toma_sin_confirmacion", "telefono_sin_contacto"}
 MAX_INTENTOS = 8
 RECIENTES = timedelta(days=2)
 
@@ -76,11 +77,17 @@ def construir_enviador() -> Enviador | None:
 
 def encolar(db: Session) -> int:
     """Cada aviso nuevo genera un push por cuenta, una sola vez."""
-    creados = 0
+    creados, preferencias_por_cuenta = 0, {}
     for n in db.scalars(select(Notice).where(Notice.read_at.is_(None), Notice.created_at >= clock.now() - RECIENTES)):
+        if n.account_id not in preferencias_por_cuenta:
+            preferencias_por_cuenta[n.account_id] = preferencias.obtener(db, n.account_id)
+        p = preferencias_por_cuenta[n.account_id]
+        cuando = preferencias.entregar_desde(p, n.kind, clock.now())
+        if cuando is None:
+            continue
         fila = db.execute(insert(NotificationOutbox).values(
             id=uuid.uuid4(), account_id=n.account_id, kind=n.kind, unique_key=f"aviso:{n.id}",
-            critical=n.kind in CRITICOS, status="pendiente", attempts=0, next_attempt_at=clock.now(),
+            critical=n.kind in CRITICOS, status="pendiente", attempts=0, next_attempt_at=cuando,
         ).on_conflict_do_nothing().returning(NotificationOutbox.id)).first()
         creados += fila is not None
     db.commit()

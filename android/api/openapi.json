@@ -5152,6 +5152,76 @@
           }
         }
       }
+    },
+    "/cuentas/yo/preferencias-avisos": {
+      "get": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Mis preferencias de aviso",
+        "operationId": "ver_preferencias_avisos",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenciasAvisos"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Cambiar tipos de aviso y horario de silencio",
+        "operationId": "guardar_preferencias_avisos",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenciasAvisos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenciasAvisos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -6225,6 +6295,9 @@
             },
             "type": "array",
             "title": "Fichas Pantalla Bloqueada"
+          },
+          "preferencias": {
+            "$ref": "#/components/schemas/PreferenciasAvisos"
           }
         },
         "type": "object",
@@ -6239,7 +6312,8 @@
           "retiros",
           "retiros_encargado",
           "fichas",
-          "fichas_pantalla_bloqueada"
+          "fichas_pantalla_bloqueada",
+          "preferencias"
         ],
         "title": "Cambios"
       },
@@ -8250,6 +8324,18 @@
           "acceso": {
             "type": "string",
             "title": "Acceso"
+          },
+          "ultimo_contacto": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Contacto"
           }
         },
         "type": "object",
@@ -8596,6 +8682,57 @@
           "nivel"
         ],
         "title": "PermisoNuevo"
+      },
+      "PreferenciasAvisos": {
+        "properties": {
+          "silencio_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Silencio Desde",
+            "description": "Inicio del horario de silencio, por ejemplo 22:00"
+          },
+          "silencio_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Silencio Hasta",
+            "description": "Fin del horario de silencio, por ejemplo 07:00"
+          },
+          "zona_horaria": {
+            "type": "string",
+            "title": "Zona Horaria",
+            "default": "America/Santiago"
+          },
+          "criticos_en_silencio": {
+            "type": "boolean",
+            "title": "Criticos En Silencio",
+            "description": "Tomas y escalamientos críticos suenan igual durante el silencio",
+            "default": true
+          },
+          "tipos_desactivados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tipos Desactivados",
+            "description": "Tipos de aviso que no se quieren recibir"
+          }
+        },
+        "type": "object",
+        "title": "PreferenciasAvisos"
       },
       "Prevision": {
         "properties": {

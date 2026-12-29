@@ -12,6 +12,9 @@ from app import clock
 from app.atenciones import esquemas as ea
 from app.atenciones import servicio as atenciones
 from app.atenciones.rutas import atencion
+from app.avisos import contacto
+from app.avisos import preferencias
+from app.avisos.rutas import PreferenciasAvisos, preferencias_de
 from app.auditoria import registrar_acceso
 from app.cuentas.dependencias import SesionActual, sesion_actual
 from app.deps import get_db
@@ -35,6 +38,7 @@ class IntegranteLocal(BaseModel):
     nombre: str
     parentesco: str
     acceso: str
+    ultimo_contacto: datetime | None = None
 
 
 class TomaLocal(em.Toma):
@@ -53,6 +57,7 @@ class Cambios(BaseModel):
     retiros_encargado: list[er.RetiroEncargado]
     fichas: list[FichaEmergencia]
     fichas_pantalla_bloqueada: list[FichaEmergenciaReducida]
+    preferencias: PreferenciasAvisos
 
 
 @router.get("/sincronizacion", summary="Cambios desde el último cursor (sin cursor: copia completa)")
@@ -60,12 +65,14 @@ def sincronizar(sesion: Annotated[SesionActual, Depends(sesion_actual)], db: Ann
                 desde: AwareDatetime | None = None) -> Cambios:
     inicio = clock.now()
     resultado = Cambios(cursor=inicio - SOLAPE, completa=desde is None, integrantes=[], atenciones=[],
-                        atenciones_ocultas=[], medicamentos=[], tomas=[], retiros=[], retiros_encargado=[], fichas=[], fichas_pantalla_bloqueada=[])
+                        atenciones_ocultas=[], medicamentos=[], tomas=[], retiros=[], retiros_encargado=[], fichas=[], fichas_pantalla_bloqueada=[],
+                        preferencias=preferencias_de(preferencias.obtener(db, sesion.account.id)))
     for member, ctx in familia.listar(db, sesion.account):
         if not authorize(ctx, "ver"):
             continue
         resultado.integrantes.append(IntegranteLocal(id=str(member.id), nombre=member.name,
-                                                     parentesco=member.relationship, acceso=_acceso(ctx)))
+                                                     parentesco=member.relationship, acceso=_acceso(ctx),
+                                                     ultimo_contacto=contacto.ultimo_contacto(db, member.id)))
         resultado.fichas.append(ficha(db, member, ctx))
         if (r := reducida(db, member)) is not None:
             resultado.fichas_pantalla_bloqueada.append(r)

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app import respaldos
 from app.atenciones import recordatorios
-from app.avisos import escalamiento, outbox
+from app.avisos import contacto, escalamiento, outbox
 from app.retiros import avisos as retiros_avisos
 from app.emergencia import servicio as emergencia
 from app.documentos import ocr
@@ -63,6 +63,7 @@ def main() -> None:
                 _tarea("fichas_de_emergencia", emergencia.revisar)
                 _tarea("papelera_de_documentos", documentos.purgar)
                 _tarea("plazos_ges", ges_avisos.revisar)
+                _tarea("telefonos_sin_contacto", contacto.revisar)
         vuelta += 1
         for _ in range(INTERVAL_SECONDS):
             if stopping:

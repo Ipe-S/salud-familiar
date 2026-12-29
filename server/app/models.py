@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 from sqlalchemy import (
     BigInteger,
@@ -16,6 +16,7 @@ from sqlalchemy import (
     MetaData,
     Numeric,
     Text,
+    Time,
     UniqueConstraint,
     func,
     text,
@@ -725,3 +726,17 @@ class GesStage(Base):
     version: Mapped[int] = version_column()
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()
+
+
+class NoticePreference(Base):
+    """Preferencias de aviso por cuenta (spec notifications). Sin fila: todo activo y sin horario de silencio."""
+
+    __tablename__ = "notice_preference"
+
+    account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"), primary_key=True)
+    quiet_start: Mapped[time | None] = mapped_column(Time)
+    quiet_end: Mapped[time | None] = mapped_column(Time)
+    timezone: Mapped[str] = mapped_column(Text, server_default="America/Santiago")
+    critical_in_quiet: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    disabled_kinds: Mapped[list] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

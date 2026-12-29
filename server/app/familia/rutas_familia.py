@@ -20,6 +20,7 @@ from app.familia.rutas_integrantes import ERRORES, error
 from app.atenciones import servicio as atenciones_servicio
 from app.atenciones import textos as atenciones_textos
 from app.avisos import escalamiento
+from app.avisos import preferencias
 from app.ges import avisos as ges_avisos
 from app.retiros import avisos as retiros_avisos
 from app.familia import servicio as familia_servicio
@@ -93,15 +94,18 @@ MENSAJES = {
     respaldos.AVISO_EXTERNO: "La copia fuera de casa tiene más de 7 días. Revisa el destino externo.",
     "ficha_sin_revisar": "La ficha de emergencia de {nombre} lleva más de 6 meses sin revisión. Confírmala o actualízala.",
     "documento_danado": "Un documento no pasó la verificación de integridad. Recupéralo desde el respaldo (docs/restauracion.md).",
+    "telefono_sin_contacto": "El teléfono de {nombre} lleva más de 24 horas sin sincronizar y tiene medicamentos críticos. Llama para confirmar que esté bien y que la app siga activa.",
 }
 
 
 @router.get("/avisos", summary="Avisos de la cuenta")
 def avisos(sesion: Actual, db: DB) -> list[e.Aviso]:
+    p = preferencias.obtener(db, sesion.account.id)
     return [
         e.Aviso(id=n.id, tipo=n.kind, integrante_id=n.member_id, leido=n.read_at is not None, creado=n.created_at,
                 mensaje=_mensaje(db, sesion.account, n, m))
         for n, m in permisos.avisos(db, sesion.account)
+        if n.kind not in p.disabled_kinds or n.kind in preferencias.NO_DESACTIVABLES
     ]
 
 
