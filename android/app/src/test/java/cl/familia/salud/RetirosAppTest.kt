@@ -108,3 +108,16 @@ class StockTest {
         org.junit.Assert.assertTrue(cl.familia.salud.ui.medicamentos.cuerpoMovimiento("compra", "muchas").isFailure)
     }
 }
+
+class SerieEnAtencionTest {
+    @org.junit.Test
+    fun `solo una terapia lleva la serie elegida`() {
+        val i = cl.familia.salud.datos.local.IntegranteLocal("11111111-1111-4111-8111-111111111111", "Abuela", "abuela", "gestionar")
+        val terapia = cl.familia.salud.ui.agenda.armarAtencion(i, cl.familia.salud.api.models.Atencion.Tipo.terapia, "10-3-2030", "10:00",
+            "", "", "", false, serie = "s-1").getOrThrow()
+        org.junit.Assert.assertTrue(terapia.cuerpo.contains("\"serie_id\":\"s-1\""))
+        val control = cl.familia.salud.ui.agenda.armarAtencion(i, cl.familia.salud.api.models.Atencion.Tipo.control, "10-3-2030", "10:00",
+            "", "", "", false, serie = "s-1").getOrThrow()
+        org.junit.Assert.assertFalse(control.cuerpo.contains("serie_id"))
+    }
+}

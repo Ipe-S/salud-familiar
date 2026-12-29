@@ -35,6 +35,8 @@ import cl.familia.salud.datos.local.ResultadoSincronizacion
 import cl.familia.salud.ui.agenda.PantallaAgenda
 import cl.familia.salud.ui.agenda.PantallaAtencion
 import cl.familia.salud.ui.agenda.PantallaNuevaAtencion
+import cl.familia.salud.ui.agenda.PantallaSeries
+import cl.familia.salud.ui.agenda.textoSerie
 import cl.familia.salud.ui.avisos.AdvertenciaPermisos
 import cl.familia.salud.ui.avisos.PantallaEstadoAvisos
 import cl.familia.salud.ui.avisos.SeccionPreferencias
@@ -108,7 +110,16 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                 composable("nueva-atencion") {
                     PantallaNuevaAtencion(integrantes, { n ->
                         encolar("POST", "/integrantes/${n.integranteId}/atenciones", n.cuerpo, "Nueva atención: ${n.resumen}")
-                    }) { nav.popBackStack() }
+                    }, { nav.popBackStack() }) { id ->
+                        (llamar { repo.atenciones.series(UUID.fromString(id)) } as? cl.familia.salud.datos.Resultado.Ok)?.valor
+                            ?.filter { it.pendientes > 0 }?.map { it.id.toString() to textoSerie(it) }.orEmpty()
+                    }
+                }
+                composable("series/{id}", arguments = ID) { e ->
+                    val id = UUID.fromString(e.arguments?.getString("id"))
+                    val i = integrantes.firstOrNull { it.id == id.toString() }
+                    PantallaSeries(i?.nombre.orEmpty(), i?.acceso == "gestionar", { llamar { repo.atenciones.series(id) } },
+                        { s -> llamar { repo.atenciones.crearSerie(id, s) } }) { nav.popBackStack() }
                 }
                 composable("retiros") { PantallaRetiros(dao, ::encolar) }
                 composable("nueva-receta/{id}", arguments = ID) { e ->
@@ -153,7 +164,7 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     val vm = viewModel { CargaViewModel { llamar { repo.integrantes.ficha(id) } } }
                     PantallaIntegrante(vm, verPermisos = { nav.navigate("permisos/$id") }, volver = { nav.popBackStack() },
                         verMedicamentos = { nav.navigate("medicamentos/$id") }, verEmergencia = { nav.navigate("emergencia/$id") },
-                        acciones = listOf("Documentos" to { nav.navigate("documentos/$id") }, "Casos GES" to { nav.navigate("ges/$id") },
+                        acciones = listOf("Documentos" to { nav.navigate("documentos/$id") }, "Casos GES" to { nav.navigate("ges/$id") }, "Terapias" to { nav.navigate("series/$id") },
                             "Resumen para una consulta" to { nav.navigate("resumen/$id") },
                             "Exportar todos los datos" to { nav.navigate("exportar/$id") }))
                 }

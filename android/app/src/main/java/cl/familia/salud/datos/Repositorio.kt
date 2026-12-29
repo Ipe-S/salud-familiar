@@ -8,6 +8,7 @@ import cl.familia.salud.api.apis.DocumentosApi
 import cl.familia.salud.api.apis.GesApi
 import cl.familia.salud.api.apis.EmergenciaApi
 import cl.familia.salud.api.apis.AvisosApi
+import cl.familia.salud.api.apis.AtencionesApi
 import cl.familia.salud.api.apis.SaludApi
 import cl.familia.salud.api.models.Ingreso
 import cl.familia.salud.api.models.InvitacionUso
@@ -29,6 +30,7 @@ class Repositorio(baseUrl: String, val gestor: GestorSesion) {
     val integrantes: IntegrantesApi = privado.create(IntegrantesApi::class.java)
     val salud: SaludApi = privado.create(SaludApi::class.java)
     val medicamentos: MedicamentosApi = privado.create(MedicamentosApi::class.java)
+    val atenciones: AtencionesApi = privado.create(AtencionesApi::class.java)
     val documentos: DocumentosApi = privado.create(DocumentosApi::class.java)
     val ges: GesApi = privado.create(GesApi::class.java)
     val emergencia: EmergenciaApi = privado.create(EmergenciaApi::class.java)

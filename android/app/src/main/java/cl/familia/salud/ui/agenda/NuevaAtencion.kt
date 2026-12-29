@@ -40,7 +40,7 @@ data class AtencionNuevaLocal(val integranteId: String, val cuerpo: String, val 
 /** Arma la solicitud; devuelve un mensaje de error si falta algo. Separado para poder probarlo. */
 fun armarAtencion(
     integrante: IntegranteLocal?, tipo: Atencion.Tipo?, fecha: String, hora: String, especialidad: String,
-    preparacion: String, llevar: String, acompanante: Boolean, zona: ZoneId = ZoneId.systemDefault(),
+    preparacion: String, llevar: String, acompanante: Boolean, zona: ZoneId = ZoneId.systemDefault(), serie: String? = null,
 ): Result<AtencionNuevaLocal> = runCatching {
     requireNotNull(integrante) { "Elige para quién es la hora." }
     requireNotNull(tipo) { "Elige el tipo de atención." }
@@ -57,6 +57,7 @@ fun armarAtencion(
         preparacion.trim().takeIf { it.isNotEmpty() }?.let { put("preparacion", it) }
         llevar.trim().takeIf { it.isNotEmpty() }?.let { put("llevar", it) }
         put("requiere_acompanante", acompanante)
+        if (tipo == Atencion.Tipo.terapia) serie?.let { put("serie_id", it) }
     }
     AtencionNuevaLocal(integrante.id, cuerpo.toString(),
         "${textoTipo(tipo)} de ${integrante.nombre}, ${dia.format(DIA)}" + (momento?.let { " a las $it" } ?: ""))
@@ -67,6 +68,7 @@ fun PantallaNuevaAtencion(
     integrantes: List<IntegranteLocal>,
     guardar: suspend (AtencionNuevaLocal) -> Unit,
     volver: () -> Unit,
+    series: suspend (integrante: String) -> List<Pair<String, String>> = { emptyList() },
 ) {
     val gestionables = integrantes.filter { it.acceso == "gestionar" }
     var integrante by rememberSaveable { mutableStateOf(gestionables.singleOrNull()?.id) }
@@ -77,6 +79,10 @@ fun PantallaNuevaAtencion(
     var preparacion by rememberSaveable { mutableStateOf("") }
     var llevar by rememberSaveable { mutableStateOf("") }
     var acompanante by rememberSaveable { mutableStateOf(false) }
+    var serie by rememberSaveable { mutableStateOf<String?>(null) }
+    val opcionesSerie by androidx.compose.runtime.produceState(emptyList<Pair<String, String>>(), integrante, tipo) {
+        value = if (tipo == Atencion.Tipo.terapia) integrante?.let { series(it) }.orEmpty() else emptyList()
+    }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val alcance = rememberCoroutineScope()
     Pantalla {
@@ -90,6 +96,11 @@ fun PantallaNuevaAtencion(
         gestionables.forEach { i -> Opcion(i.nombre, integrante == i.id) { integrante = i.id } }
         Subtitulo("Tipo")
         Atencion.Tipo.entries.forEach { t -> Opcion(textoTipo(t), tipo == t) { tipo = t } }
+        if (opcionesSerie.isNotEmpty()) {
+            Subtitulo("¿Es parte de una serie de terapia?")
+            Opcion("No", serie == null) { serie = null }
+            opcionesSerie.forEach { (id, texto) -> Opcion(texto, serie == id) { serie = id } }
+        }
         Campo(fecha, { fecha = it }, "Fecha", "Día-mes-año, por ejemplo 15-3-2027", KeyboardType.Number)
         Campo(hora, { hora = it }, "Hora", "Por ejemplo 08:30. Déjala vacía si aún no hay hora", KeyboardType.Number)
         Campo(especialidad, { especialidad = it }, "Especialidad o lugar (opcional)")
@@ -99,7 +110,7 @@ fun PantallaNuevaAtencion(
         MensajeError(error)
         BotonPrincipal("Guardar", {
             armarAtencion(gestionables.firstOrNull { it.id == integrante }, tipo, fecha, hora, especialidad, preparacion,
-                llevar, acompanante)
+                llevar, acompanante, serie = serie)
                 .onSuccess { alcance.launch { guardar(it); volver() } }
                 .onFailure { error = it.message }
         })
