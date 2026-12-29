@@ -96,3 +96,23 @@ class AlarmasTest {
         assertEquals("tomada", base.dao().toma("$MED:2026-03-01T20:00")!!.estado)
     }
 }
+
+@org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
+@org.robolectric.annotation.Config(application = SaludApp::class)
+class CierreSesionTest {
+    @org.junit.Test
+    fun `cerrar sesion borra el resumen compartido y las preferencias locales`() = kotlinx.coroutines.test.runTest {
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+        val base = androidx.room.Room.inMemoryDatabaseBuilder(app, cl.familia.salud.datos.local.BaseLocal::class.java).allowMainThreadQueries().build()
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        (app as SaludApp).reemplazarContenedor(Contenedor(app, "http://127.0.0.1:9/",
+            almacen = cl.familia.salud.sesion.AlmacenEnMemoria(), abrirBase = { base }))
+        app.contenedor.gestor.iniciar(cl.familia.salud.sesion.Tokens("a", "r", "d"))
+        app.contenedor.base
+        val resumen = java.io.File(app.cacheDir, "compartidos").apply { mkdirs() }.resolve("resumen.pdf").apply { writeText("pdf") }
+        app.getSharedPreferences("avisos_vistos", android.content.Context.MODE_PRIVATE).edit().putStringSet("ids", setOf("x")).commit()
+        app.contenedor.gestor.cerrar()
+        org.junit.Assert.assertFalse(resumen.exists())
+        org.junit.Assert.assertTrue(app.getSharedPreferences("avisos_vistos", android.content.Context.MODE_PRIVATE).all.isEmpty())
+    }
+}

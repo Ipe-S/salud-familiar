@@ -74,6 +74,8 @@ class Contenedor(
         alarmas.cancelarTodas()
         TrabajoSincronizacion.cancelar(contexto)
         BaseLocal.eliminar(contexto, _base)
+        java.io.File(contexto.cacheDir, "compartidos").deleteRecursively()
+        listOf("silencio", "avisos_vistos", "diagnostico").forEach { contexto.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
         _base = null
         _sincronizador = null
     }
