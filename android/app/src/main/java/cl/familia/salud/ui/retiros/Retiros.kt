@@ -112,5 +112,29 @@ fun PantallaRetiros(dao: DaoLocal, encolar: suspend (metodo: String, ruta: Strin
                 } else if (r.id.toString() in enviados) Text("Resultado guardado; se enviará al conectarse.")
             }
         }
+        TelefonosUtiles(dao)
+    }
+}
+
+/** Catálogo de teléfonos útiles, guardado en el teléfono; cada uno con su fuente y fecha de revisión. */
+@Composable
+fun TelefonosUtiles(dao: DaoLocal) {
+    val contexto = androidx.compose.ui.platform.LocalContext.current
+    val contactos by androidx.compose.runtime.produceState(emptyList<cl.familia.salud.api.models.Contacto>()) {
+        value = dao.meta(Sincronizador.CONTACTOS)?.let {
+            cl.familia.salud.api.infrastructure.Serializer.kotlinxSerializationJson.decodeFromString<List<cl.familia.salud.api.models.Contacto>>(it)
+        }.orEmpty()
+    }
+    if (contactos.isEmpty()) return
+    Subtitulo("Teléfonos útiles")
+    contactos.forEach { c ->
+        Tarjeta {
+            Text(c.nombre, style = MaterialTheme.typography.titleMedium)
+            c.descripcion?.let { Text(it) }
+            Text("Revisado el ${c.revisado.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"))}" +
+                if (c.desactualizado) ". Puede estar desactualizado: confírmalo en su sitio oficial." else "",
+                color = if (c.desactualizado) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+            c.telefono?.let { t -> BotonSecundario("Llamar al $t", { contexto.startActivity(cl.familia.salud.ui.emergencia.intentMarcar(t)) }) }
+        }
     }
 }

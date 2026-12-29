@@ -6311,6 +6311,14 @@
             "type": "array",
             "title": "Avisos",
             "description": "Avisos sin leer de los últimos 30 días"
+          },
+          "contactos": {
+            "items": {
+              "$ref": "#/components/schemas/Contacto"
+            },
+            "type": "array",
+            "title": "Contactos",
+            "description": "Catálogo de teléfonos útiles"
           }
         },
         "type": "object",

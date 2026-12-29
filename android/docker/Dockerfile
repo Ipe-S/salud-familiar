@@ -12,5 +12,5 @@ RUN apt-get update \
  && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
  && rm /tmp/tools.zip \
  && yes | sdkmanager --licenses > /dev/null \
- && sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" > /dev/null
+ && sdkmanager "platforms;android-36" "build-tools;36.0.0" "build-tools;35.0.0" "platform-tools" > /dev/null
 WORKDIR /proyecto

@@ -117,6 +117,7 @@ class Sincronizador(
         alGuardarPreferencias(c.preferencias)
         dao.guardarMeta(Meta(AVISOS, json.encodeToString(c.avisos.orEmpty())))
         alRecibirAvisos(c.avisos.orEmpty())
+        dao.guardarMeta(Meta(CONTACTOS, json.encodeToString(c.contactos.orEmpty())))
         dao.conservarSolo(ids)
         dao.guardarAtenciones(c.atenciones.map { it.local() })
         if (c.atencionesOcultas.isNotEmpty()) dao.quitarAtenciones(c.atencionesOcultas)
@@ -148,6 +149,7 @@ class Sincronizador(
         const val ULTIMA = "ultima_sincronizacion"
         const val PREFERENCIAS = "preferencias_avisos"
         const val AVISOS = "avisos"
+        const val CONTACTOS = "contactos"
         private val JSON = "application/json".toMediaType()
 
         fun atencion(local: AtencionLocal): Atencion = Serializer.kotlinxSerializationJson.decodeFromString(local.json)

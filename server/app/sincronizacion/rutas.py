@@ -24,6 +24,7 @@ from app.familia.autorizacion import authorize
 from app.familia.rutas_integrantes import _acceso
 from app.familia.esquemas import Aviso
 from app.familia.rutas_familia import avisos as lista_avisos
+from app.retiros.rutas import contactos as lista_contactos
 from app.medicamentos import esquemas as em
 from app.medicamentos.rutas import toma, tratamiento
 from app.models import CareEvent, Dose, Medication, Pickup
@@ -61,6 +62,7 @@ class Cambios(BaseModel):
     fichas_pantalla_bloqueada: list[FichaEmergenciaReducida]
     preferencias: PreferenciasAvisos
     avisos: list[Aviso] = Field(default_factory=list, description="Avisos sin leer de los últimos 30 días")
+    contactos: list[er.Contacto] = Field(default_factory=list, description="Catálogo de teléfonos útiles")
 
 
 @router.get("/sincronizacion", summary="Cambios desde el último cursor (sin cursor: copia completa)")
@@ -103,4 +105,5 @@ def sincronizar(sesion: Annotated[SesionActual, Depends(sesion_actual)], db: Ann
     resultado.retiros_encargado = [vista_encargado(db, p) for p in retiros.asignados(db, sesion.account)]
     limite = inicio - timedelta(days=30)
     resultado.avisos = [a for a in lista_avisos(sesion, db) if not a.leido and a.creado >= limite][:50]
+    resultado.contactos = lista_contactos(sesion, db)
     return resultado

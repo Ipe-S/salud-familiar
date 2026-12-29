@@ -121,3 +121,13 @@ def test_la_sincronizacion_trae_los_avisos_sin_leer(client, db, reloj, familia, 
     assert [(a["tipo"], a["critico"]) for a in avisos] == [("stock_bajo", False)]
     client.post(f"/avisos/{avisos[0]['id']}/leido", headers=hija)
     assert client.get("/sincronizacion", headers=hija).json()["avisos"] == []
+
+
+def test_la_sincronizacion_trae_el_catalogo_de_contactos(client, db, reloj, hija):
+    from app.models import ContactChannel
+
+    db.add(ContactChannel(name="Salud Responde", kind="orientacion", phone="600 360 7777", source_url="https://saludresponde.minsal.cl/",
+                          reviewed_on=reloj.actual.date(), updated_at=reloj.actual))
+    db.commit()
+    contactos = client.get("/sincronizacion", headers=hija).json()["contactos"]
+    assert [(c["nombre"], c["telefono"]) for c in contactos] == [("Salud Responde", "600 360 7777")]
