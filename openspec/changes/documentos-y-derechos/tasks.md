@@ -30,4 +30,4 @@
 
 ## 5. Integración
 
-- [ ] 5.1 Simular una consulta completa: hora, orden adjunta, examen, resultado, caso GES y resumen; verificar cada vínculo y su registro en el historial
+- [x] 5.1 Simular una consulta completa: hora, orden adjunta, examen, resultado, caso GES y resumen; verificar cada vínculo y su registro en el historial
