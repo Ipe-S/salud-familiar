@@ -140,3 +140,15 @@ class EstadoTratamientoTest {
         org.junit.Assert.assertEquals("""{"estado":"activo"}""", cl.familia.salud.ui.medicamentos.cuerpoEstado("activo", "").getOrThrow())
     }
 }
+
+class RecordatoriosTest {
+    @org.junit.Test
+    fun `los plazos por defecto no se envian y los cambiados si`() {
+        val i = cl.familia.salud.datos.local.IntegranteLocal("11111111-1111-4111-8111-111111111111", "Abuela", "abuela", "gestionar")
+        val tipo = cl.familia.salud.api.models.Atencion.Tipo.control
+        val porDefecto = cl.familia.salud.ui.agenda.armarAtencion(i, tipo, "10-3-2030", "10:00", "", "", "", false).getOrThrow()
+        org.junit.Assert.assertFalse(porDefecto.cuerpo.contains("recordatorios_minutos"))
+        val solo3h = cl.familia.salud.ui.agenda.armarAtencion(i, tipo, "10-3-2030", "10:00", "", "", "", false, recordatorios = setOf(180)).getOrThrow()
+        org.junit.Assert.assertTrue(solo3h.cuerpo.contains("\"recordatorios_minutos\":[180]"))
+    }
+}

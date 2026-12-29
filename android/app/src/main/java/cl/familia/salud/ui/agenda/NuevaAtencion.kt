@@ -35,12 +35,16 @@ import kotlinx.serialization.json.put
 
 private val DIA = DateTimeFormatter.ofPattern("d-M-yyyy")
 
+/** Plazos de recordatorio por defecto (spec notifications), en minutos antes de la hora. */
+val RECORDATORIOS = listOf(7 * 24 * 60 to "7 días antes", 24 * 60 to "1 día antes", 3 * 60 to "3 horas antes")
+
 data class AtencionNuevaLocal(val integranteId: String, val cuerpo: String, val resumen: String)
 
 /** Arma la solicitud; devuelve un mensaje de error si falta algo. Separado para poder probarlo. */
 fun armarAtencion(
     integrante: IntegranteLocal?, tipo: Atencion.Tipo?, fecha: String, hora: String, especialidad: String,
     preparacion: String, llevar: String, acompanante: Boolean, zona: ZoneId = ZoneId.systemDefault(), serie: String? = null,
+    recordatorios: Set<Int> = RECORDATORIOS.map { it.first }.toSet(),
 ): Result<AtencionNuevaLocal> = runCatching {
     requireNotNull(integrante) { "Elige para quién es la hora." }
     requireNotNull(tipo) { "Elige el tipo de atención." }
@@ -58,6 +62,9 @@ fun armarAtencion(
         llevar.trim().takeIf { it.isNotEmpty() }?.let { put("llevar", it) }
         put("requiere_acompanante", acompanante)
         if (tipo == Atencion.Tipo.terapia) serie?.let { put("serie_id", it) }
+        if (recordatorios != RECORDATORIOS.map { it.first }.toSet()) {
+            put("recordatorios_minutos", kotlinx.serialization.json.JsonArray(recordatorios.sortedDescending().map { kotlinx.serialization.json.JsonPrimitive(it) }))
+        }
     }
     AtencionNuevaLocal(integrante.id, cuerpo.toString(),
         "${textoTipo(tipo)} de ${integrante.nombre}, ${dia.format(DIA)}" + (momento?.let { " a las $it" } ?: ""))
@@ -80,6 +87,7 @@ fun PantallaNuevaAtencion(
     var llevar by rememberSaveable { mutableStateOf("") }
     var acompanante by rememberSaveable { mutableStateOf(false) }
     var serie by rememberSaveable { mutableStateOf<String?>(null) }
+    var recordatorios by rememberSaveable { mutableStateOf(RECORDATORIOS.map { it.first }.toSet()) }
     val opcionesSerie by androidx.compose.runtime.produceState(emptyList<Pair<String, String>>(), integrante, tipo) {
         value = if (tipo == Atencion.Tipo.terapia) integrante?.let { series(it) }.orEmpty() else emptyList()
     }
@@ -107,10 +115,16 @@ fun PantallaNuevaAtencion(
         Campo(preparacion, { preparacion = it }, "Preparación (opcional)", "Por ejemplo: ayuno desde las 22:00")
         Campo(llevar, { llevar = it }, "Qué llevar (opcional)", ultimo = true)
         Casilla("Necesita acompañante", acompanante) { acompanante = it }
+        if (hora.isNotBlank()) {
+            Subtitulo("Recordarme")
+            RECORDATORIOS.forEach { (minutos, texto) ->
+                Casilla(texto, minutos in recordatorios) { recordatorios = if (it) recordatorios + minutos else recordatorios - minutos }
+            }
+        }
         MensajeError(error)
         BotonPrincipal("Guardar", {
             armarAtencion(gestionables.firstOrNull { it.id == integrante }, tipo, fecha, hora, especialidad, preparacion,
-                llevar, acompanante, serie = serie)
+                llevar, acompanante, serie = serie, recordatorios = recordatorios)
                 .onSuccess { alcance.launch { guardar(it); volver() } }
                 .onFailure { error = it.message }
         })
