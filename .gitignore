@@ -6,3 +6,4 @@ deploy/secrets/*
 !deploy/secrets/.gitkeep
 deploy/.env
 deploy/respaldo/respaldo.env
+salida/

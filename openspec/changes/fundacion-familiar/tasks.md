@@ -37,8 +37,8 @@
 
 ## 6. Respaldo y recuperación
 
-- [ ] 6.1 Programar restic con volcado de PostgreSQL, documentos y retención 7/4/12; verificar con `restic check`
-- [ ] 6.2 Configurar la copia externa y el aviso de falla; verificar desconectando el destino
+- [x] 6.1 Programar restic con volcado de PostgreSQL, documentos y retención 7/4/12; verificar con `restic check`
+- [x] 6.2 Configurar la copia externa y el aviso de falla; verificar desconectando el destino
 - [ ] 6.3 Escribir `docs/restauracion.md`; verificar con una restauración completa en un equipo limpio en menos de 2 horas
 
 ## 7. Integración

@@ -1,37 +1,55 @@
-// Fragmento para la política del tailnet (https://login.tailscale.com/admin/acls/file).
-// Combinar con la política existente; no pegar encima.
-// Reemplazar los correos y la IP 100.x del servidor por los reales.
+// Política del tailnet (https://login.tailscale.com/admin/acls/file).
+// Reemplaza la regla por defecto que permite todo. Si ya tienes reglas propias, combínalas.
+// Cambiar: correos, IP 100.x del servidor y de Proxmox, e IP de la red local.
 {
   "groups": {
-    "group:familia": ["familiar1@example.com", "familiar2@example.com"],
     "group:admin-casa": ["admin@example.com"],
+    "group:familia": ["familiar1@example.com"],
   },
 
   "hosts": {
-    "servidor-casa": "100.64.0.10",
+    "servidor-casa": "100.64.0.10", // VM de la app (tailscale ip -4)
+    "proxmox": "100.64.0.11",       // nodo de Proxmox
   },
 
   "grants": [
+    // Quien administra conserva el acceso completo a sus equipos y a la red de la casa.
+    { "src": ["group:admin-casa"], "dst": ["*"], "ip": ["*"] },
+
     // La familia solo llega a la API publicada por tailscale serve.
     { "src": ["group:familia"], "dst": ["servidor-casa"], "ip": ["tcp:8443"] },
-
-    // Quien administra el servidor conserva su acceso completo.
-    { "src": ["group:admin-casa"], "dst": ["servidor-casa"], "ip": ["*"] },
   ],
 
-  // Tailscale rechaza la política al guardarla si alguna de estas afirmaciones falla.
+  // Tailscale SSH solo para quien administra.
+  "ssh": [
+    {
+      "action": "check",
+      "src": ["group:admin-casa"],
+      "dst": ["autogroup:self"],
+      "users": ["autogroup:nonroot", "root"],
+    },
+  ],
+
+  // Al guardar, Tailscale rechaza la política si alguna afirmación falla.
   "tests": [
     {
       "src": "group:familia",
       "proto": "tcp",
       "accept": ["servidor-casa:8443"],
       "deny": [
-        "servidor-casa:22",   // SSH
-        "servidor-casa:9090", // Cockpit
-        "servidor-casa:9000", // Portainer (HTTP)
-        "servidor-casa:9443", // Portainer (HTTPS)
+        "servidor-casa:22",   // SSH de la VM
         "servidor-casa:8090", // API sin TLS
+        "proxmox:22",         // SSH de Proxmox
+        "proxmox:8006",       // interfaz de Proxmox
+        "proxmox:9090",       // Cockpit
+        "proxmox:9000",       // Portainer (HTTP)
+        "proxmox:9443",       // Portainer (HTTPS)
       ],
+    },
+    {
+      "src": "group:admin-casa",
+      "proto": "tcp",
+      "accept": ["servidor-casa:22", "proxmox:8006"],
     },
   ],
 }

@@ -40,7 +40,7 @@ Cualquier repositorio de restic sirve. Opciones gratuitas:
 | Opción | `RESTIC_REPOSITORY_EXTERNO` | Notas |
 | --- | --- | --- |
 | Disco USB que rota con un familiar | `/mnt/usb-externo/salud-familiar` | Llevar el disco al menos cada 7 días |
-| Backblaze B2 | `b2:bucket:salud-familiar` | 10 GB gratis; credenciales en el archivo de `RESTIC_ENV_EXTERNO` |
+| Backblaze B2 | `b2:bucket:salud-familiar` | 10 GB gratis. Clave de aplicación limitada a ese bucket; `B2_ACCOUNT_ID` y `B2_ACCOUNT_KEY` en el archivo de `RESTIC_ENV_EXTERNO` (permisos 600) |
 
 Si el disco no está montado, restic no encuentra el repositorio y el respaldo falla con aviso; nunca escribe en el disco del sistema por error.
 

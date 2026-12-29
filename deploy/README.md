@@ -68,3 +68,33 @@ Altas, bajas y recuperación de acceso: ver `../docs/cuentas.md`.
 ## Respaldo y restauración
 
 Configuración diaria: `respaldo/README.md`. Restauración completa: `../docs/restauracion.md`.
+
+## Servidor actual (VM en Proxmox)
+
+| Elemento | Valor |
+| --- | --- |
+| VM | Debian 13, 2 núcleos, 4 GB, `salud-app` (Tailscale: `nodo-casa`) |
+| Datos | Disco `sdb` cifrado con LUKS2, montado en `/mnt/datos` (desbloqueo manual) |
+| Respaldo local | Disco `sdc` (ext4, sin cifrar: restic ya cifra), montado en `/mnt/respaldo` con `nofail` |
+| Respaldo externo | Backblaze B2; credenciales en `/root/.config/salud-familiar/b2.env` |
+| Zona horaria | `America/Santiago` (el respaldo corre a las 03:30 hora de Chile) |
+
+Los puntos de montaje vacíos tienen `chattr +i`: si un disco no está montado, nada puede escribir en el disco del sistema por error.
+
+### Después de reiniciar la VM
+
+La app queda detenida hasta abrir el disco cifrado. Por SSH:
+
+```bash
+sudo abrir-datos      # pide la frase de paso de LUKS, monta /mnt/datos e inicia el stack
+```
+
+El script está en `/usr/local/sbin/abrir-datos`:
+
+```sh
+#!/bin/sh
+set -e
+cryptsetup open /dev/disk/by-uuid/<UUID-de-sdb> datos
+mount /dev/mapper/datos /mnt/datos
+cd /mnt/datos/salud-familiar/repo/deploy && docker compose up -d --wait
+```
