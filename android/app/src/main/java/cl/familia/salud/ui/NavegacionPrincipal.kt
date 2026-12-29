@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -65,6 +66,7 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
     var salir by remember { mutableIntStateOf(-1) }
+    var documentoAbierto by remember { mutableStateOf<cl.familia.salud.api.models.Documento?>(null) }
     val actual by nav.currentBackStackEntryAsState()
     val integrantes by dao.integrantes().collectAsState(emptyList())
     suspend fun encolar(metodo: String, ruta: String, cuerpo: String?, descripcion: String) {
@@ -107,6 +109,7 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     }, { c.sincronizar() }) { nav.popBackStack() }
                 }
                 composable("avisos") { PantallaEstadoAvisos { nav.popBackStack() } }
+                rutasDocumentos(nav, c, { integrantes }, { documentoAbierto }, { documentoAbierto = it })
                 composable("emergencia/{id}", arguments = ID) { e ->
                     PantallaFichaEmergencia(dao, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
                 }
@@ -119,7 +122,10 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                     val id = UUID.fromString(e.arguments?.getString("id"))
                     val vm = viewModel { CargaViewModel { llamar { repo.integrantes.ficha(id) } } }
                     PantallaIntegrante(vm, verPermisos = { nav.navigate("permisos/$id") }, volver = { nav.popBackStack() },
-                        verMedicamentos = { nav.navigate("medicamentos/$id") }, verEmergencia = { nav.navigate("emergencia/$id") })
+                        verMedicamentos = { nav.navigate("medicamentos/$id") }, verEmergencia = { nav.navigate("emergencia/$id") },
+                        acciones = listOf("Documentos" to { nav.navigate("documentos/$id") }, "Casos GES" to { nav.navigate("ges/$id") },
+                            "Resumen para una consulta" to { nav.navigate("resumen/$id") },
+                            "Exportar todos los datos" to { nav.navigate("exportar/$id") }))
                 }
                 composable("medicamentos/{id}", arguments = ID) { e ->
                     val id = e.arguments?.getString("id").orEmpty()

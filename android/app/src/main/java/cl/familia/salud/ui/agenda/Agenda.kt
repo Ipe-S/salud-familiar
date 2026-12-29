@@ -153,6 +153,7 @@ fun PantallaAtencion(
         a.llevar?.let { Dato("Llevar", it) }
         Dato("Acompañante", a.acompanante ?: if (a.requiereAcompanante) "Falta asignar" else "No requiere")
         a.diasEnEspera?.let { Dato("Días en espera", it.toString()) }
+        BotonCalendario(a)
         MensajeError(aviso)
         fun enviar(metodo: String, ruta: String, cuerpo: String?, descripcion: String, listo: String) {
             alcance.launch { accion(metodo, ruta, cuerpo, descripcion); aviso = listo }

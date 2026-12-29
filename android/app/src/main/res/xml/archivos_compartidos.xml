@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo la carpeta del resumen que la persona decide compartir. -->
+<paths>
+    <cache-path name="compartidos" path="compartidos/" />
+</paths>
