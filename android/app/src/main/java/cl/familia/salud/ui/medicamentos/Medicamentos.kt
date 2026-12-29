@@ -27,6 +27,7 @@ import cl.familia.salud.ui.BotonSecundario
 import cl.familia.salud.ui.BotonVolver
 import cl.familia.salud.ui.Pantalla
 import cl.familia.salud.ui.Tarjeta
+import cl.familia.salud.ui.Subtitulo
 import cl.familia.salud.ui.Titulo
 import java.time.Instant
 import java.time.LocalDate
@@ -78,7 +79,9 @@ fun PantallaMedicamentos(
     ultimoContacto: Long? = null,
     nuevaReceta: (() -> Unit)? = null,
     moverStock: (suspend (medicamento: String, cuerpo: String, descripcion: String) -> Unit)? = null,
+    cambiarEstado: (suspend (medicamento: String, cuerpo: String, descripcion: String) -> Unit)? = null,
 ) {
+    val inactivos by dao.medicamentosInactivos(integranteId).collectAsState(emptyList())
     val locales by dao.medicamentos(integranteId).collectAsState(emptyList())
     var version by remember { mutableIntStateOf(0) }
     var omitida by remember { mutableStateOf<String?>(null) }
@@ -106,6 +109,9 @@ fun PantallaMedicamentos(
                 if (puedeGestionar && moverStock != null) RegistroStock { cuerpo, que ->
                     alcance.launch { moverStock(t.id.toString(), cuerpo, "Stock de ${t.nombre}: $que") }
                 }
+                if (puedeGestionar && cambiarEstado != null) CambiarEstado(t.nombre) { cuerpo, que ->
+                    alcance.launch { cambiarEstado(t.id.toString(), cuerpo, que) }
+                }
                 tomasDeHoy(t).forEach { p ->
                     val registro = registros[p.id]
                     Text(textoToma(p, registro, t.zonaHoraria), style = MaterialTheme.typography.titleMedium)
@@ -124,6 +130,15 @@ fun PantallaMedicamentos(
                         })
                     }
                 }
+            }
+        }
+        if (inactivos.isNotEmpty()) Subtitulo("Suspendidos o terminados")
+        inactivos.map(Sincronizador::tratamiento).forEach { t ->
+            Tarjeta {
+                Text("${t.nombre}: ${t.estado.value}", style = MaterialTheme.typography.titleMedium)
+                if (puedeGestionar && cambiarEstado != null) BotonSecundario("Reactivar ${t.nombre}", {
+                    alcance.launch { cambiarEstado(t.id.toString(), cuerpoEstado("activo", "").getOrThrow(), "Reactivar ${t.nombre}") }
+                })
             }
         }
     }

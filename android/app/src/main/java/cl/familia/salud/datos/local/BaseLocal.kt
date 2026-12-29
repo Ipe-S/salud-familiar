@@ -87,6 +87,7 @@ interface DaoLocal {
     @Query("SELECT * FROM atencion WHERE estado IN ('por_agendar', 'lista_espera') ORDER BY id") fun sinFecha(): Flow<List<AtencionLocal>>
     @Query("SELECT * FROM medicamento WHERE estado = 'activo'") suspend fun medicamentosActivos(): List<MedicamentoLocal>
     @Query("SELECT * FROM medicamento WHERE integranteId = :integrante AND estado = 'activo' ORDER BY id") fun medicamentos(integrante: String): Flow<List<MedicamentoLocal>>
+    @Query("SELECT * FROM medicamento WHERE integranteId = :integrante AND estado <> 'activo' ORDER BY id") fun medicamentosInactivos(integrante: String): Flow<List<MedicamentoLocal>>
     @Query("SELECT * FROM toma WHERE medicamentoId = :medicamento") suspend fun tomas(medicamento: String): List<TomaLocal>
     @Query("SELECT * FROM toma WHERE id = :id") suspend fun toma(id: String): TomaLocal?
     @Query("SELECT * FROM retiro") fun retiros(): Flow<List<RetiroLocal>>

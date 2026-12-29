@@ -130,3 +130,13 @@ class AcompananteTest {
         org.junit.Assert.assertEquals("""{"cuenta_id":"c-1","forzar":true}""", cl.familia.salud.ui.agenda.cuerpoAcompanante("c-1", true))
     }
 }
+
+class EstadoTratamientoTest {
+    @org.junit.Test
+    fun `suspender exige motivo y reactivar no`() {
+        org.junit.Assert.assertTrue(cl.familia.salud.ui.medicamentos.cuerpoEstado("suspendido", " ").isFailure)
+        org.junit.Assert.assertEquals("""{"estado":"suspendido","motivo":"lo indicó el médico"}""",
+            cl.familia.salud.ui.medicamentos.cuerpoEstado("suspendido", "lo indicó el médico").getOrThrow())
+        org.junit.Assert.assertEquals("""{"estado":"activo"}""", cl.familia.salud.ui.medicamentos.cuerpoEstado("activo", "").getOrThrow())
+    }
+}

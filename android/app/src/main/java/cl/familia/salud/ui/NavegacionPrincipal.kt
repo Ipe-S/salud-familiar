@@ -182,7 +182,8 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                         { med, toma, estado -> c.tomas.registrar(id, med, toma, estado, null); TrabajoSincronizacion.ahora(contexto) },
                         { nav.navigate("nuevo-tratamiento/$id") }, { nav.popBackStack() }, i?.ultimoContacto,
                         { nav.navigate("nueva-receta/$id") },
-                        { med, cuerpo, que -> encolar("POST", "/integrantes/$id/medicamentos/$med/stock", cuerpo, que) })
+                        { med, cuerpo, que -> encolar("POST", "/integrantes/$id/medicamentos/$med/stock", cuerpo, que) },
+                        { med, cuerpo, que -> encolar("POST", "/integrantes/$id/medicamentos/$med/estado", cuerpo, que) })
                 }
                 composable("nuevo-tratamiento/{id}", arguments = ID) { e ->
                     val id = UUID.fromString(e.arguments?.getString("id"))
