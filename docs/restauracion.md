@@ -45,6 +45,8 @@ sudo chmod 600 /root/.config/salud-familiar/restic.pass
 
 Comprueba el acceso: `docker run --rm -v <repositorio>:/repo -v /root/.config/salud-familiar/restic.pass:/p:ro -e RESTIC_REPOSITORY=/repo -e RESTIC_PASSWORD_FILE=/p restic/restic:0.17.3 snapshots`
 
+Si el repositorio es B2, agrega `--env-file /root/.config/salud-familiar/b2.env` y usa `RESTIC_REPOSITORY=b2:<bucket>:salud-familiar`. En `respaldo.env` pon ese mismo valor en `RESTIC_REPOSITORY` y la ruta del archivo en `RESTIC_ENV_EXTERNO`.
+
 ### 4. Restaurar (≈ 10 min)
 
 ```bash
@@ -68,7 +70,11 @@ Anota la hora de término. Si pasaron más de 2 horas, anota qué paso tardó y 
 
 ## Simulacro
 
-Cada 6 meses, repite los pasos en otro equipo o en una máquina virtual, sin tocar el servidor en uso. El resultado esperado es "Restauración correcta" y poder ingresar desde un teléfono.
+Cada 6 meses, repite los pasos en otro equipo o en una máquina virtual, sin tocar el servidor en uso. Omite el paso 5 mientras el servidor original siga activo, para no duplicar `nodo-casa` en el tailnet. El resultado esperado es "Restauración correcta" e ingresar con una cuenta en `http://127.0.0.1:8090/docs` del equipo nuevo.
+
+| Fecha | Origen | Duración | Resultado |
+| --- | --- | --- | --- |
+| 2026-12-28 | Backblaze B2, VM limpia en Proxmox | 5 min 11 s (pasos 1 a 4) | Conteos correctos en 17 tablas; ingreso y fichas correctas |
 
 ## Si los conteos no coinciden
 

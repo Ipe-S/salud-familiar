@@ -48,6 +48,9 @@ volcado="$TEMPORAL/volcado"
 
 log "3/5 Cargando la base de datos"
 "${compose[@]}" exec -T db pg_restore -U salud -d salud --no-owner --exit-on-error < "$volcado/salud.dump"
+# Se cuenta antes de iniciar la app: el worker borra sesiones vencidas apenas arranca.
+"${compose[@]}" exec -T db psql -U salud -d salud -tAF " " -c "$(sed -n 's/^SQL_CONTEOS="\(.*\)"$/\1/p' "$aqui/respaldar.sh")" \
+  > "$TEMPORAL/conteos-restaurados.txt"
 
 if [[ -n "${DOCUMENTOS:-}" ]]; then
   log "4/5 Recuperando documentos en $DOCUMENTOS"
@@ -59,9 +62,7 @@ else
 fi
 
 log "5/5 Iniciando la API y comparando conteos"
-"${compose[@]}" up -d --wait
-"${compose[@]}" exec -T db psql -U salud -d salud -tAF " " -c "$(sed -n 's/^SQL_CONTEOS="\(.*\)"$/\1/p' "$aqui/respaldar.sh")" \
-  > "$TEMPORAL/conteos-restaurados.txt"
+"${compose[@]}" up -d --build --wait
 documentos=0
 [[ -n "${DOCUMENTOS:-}" && -d "$DOCUMENTOS" ]] && documentos=$(find "$DOCUMENTOS" -type f | wc -l)
 echo "documentos $documentos" >> "$TEMPORAL/conteos-restaurados.txt"

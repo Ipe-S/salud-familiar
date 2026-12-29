@@ -30,8 +30,8 @@
 
 ## 5. Aplicación Android base
 
-- [ ] 5.1 Generar el cliente desde OpenAPI e implementar inicio de sesión; verificar en un teléfono real a través de Tailscale
-- [ ] 5.2 Implementar bloqueo biométrico y almacenamiento protegido por Keystore; verificar el bloqueo tras 5 minutos en segundo plano
+- [x] 5.1 Generar el cliente desde OpenAPI e implementar inicio de sesión; verificar en un teléfono real a través de Tailscale
+- [x] 5.2 Implementar bloqueo biométrico y almacenamiento protegido por Keystore; verificar el bloqueo tras 5 minutos en segundo plano
 - [ ] 5.3 Crear pantallas de familia, integrante, permisos y dispositivos; verificar con texto del sistema al 200 % y TalkBack
 - [ ] 5.4 Crear la cuenta de distribución limitada de Android, registrar el paquete y firmar el APK; verificar la instalación en un segundo teléfono y guardar la clave de firma en el respaldo
 
@@ -39,7 +39,7 @@
 
 - [x] 6.1 Programar restic con volcado de PostgreSQL, documentos y retención 7/4/12; verificar con `restic check`
 - [x] 6.2 Configurar la copia externa y el aviso de falla; verificar desconectando el destino
-- [ ] 6.3 Escribir `docs/restauracion.md`; verificar con una restauración completa en un equipo limpio en menos de 2 horas
+- [x] 6.3 Escribir `docs/restauracion.md`; verificar con una restauración completa en un equipo limpio en menos de 2 horas
 
 ## 7. Integración
 
