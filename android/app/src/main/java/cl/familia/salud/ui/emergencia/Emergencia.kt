@@ -53,7 +53,7 @@ fun BotonesEmergencia(contactos: List<ContactoEmergencia>) {
 private fun Campos(campos: List<CampoEmergencia>) = campos.forEach { Dato(it.etiqueta, it.valor) }
 
 @Composable
-fun PantallaFichaEmergencia(dao: DaoLocal, integranteId: String, volver: () -> Unit) {
+fun PantallaFichaEmergencia(dao: DaoLocal, integranteId: String, volver: () -> Unit, editar: (() -> Unit)? = null) {
     val local by dao.ficha(integranteId).collectAsState(null)
     Pantalla {
         BotonVolver(volver)
@@ -69,6 +69,7 @@ fun PantallaFichaEmergencia(dao: DaoLocal, integranteId: String, volver: () -> U
         if (f.sinRevisar) Text("Ficha sin revisar en los últimos 6 meses: confirma que esté al día.", color = MaterialTheme.colorScheme.error)
         Campos(f.campos)
         f.contactos.forEach { Dato("Contacto: ${it.nombre}", it.telefono) }
+        editar?.let { BotonSecundario("Editar la ficha", it) }
         BotonesEmergencia(f.contactos)
     }
 }

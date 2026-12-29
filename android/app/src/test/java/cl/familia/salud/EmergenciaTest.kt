@@ -56,7 +56,7 @@ class EmergenciaTest {
 
     @Test
     fun `la ficha sin conexion muestra sin informacion y llama al 131 abriendo el marcador`() {
-        compose.setContent { TemaSalud { PantallaFichaEmergencia(base.dao(), ABUELA) {} } }
+        compose.setContent { TemaSalud { PantallaFichaEmergencia(base.dao(), ABUELA, {}) } }
         compose.waitUntil(5000) { compose.onAllNodesWithText("Ficha de emergencia de Abuela Ficticia").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Sin información").assertExists()
         compose.onNodeWithText("Actualizada el", substring = true).assertExists()
@@ -80,5 +80,16 @@ class EmergenciaTest {
         assertEquals(0, compose.onAllNodesWithText("80 años").fetchSemanticsNodes().size)
         compose.onNodeWithText("Llamar al 132 (Bomberos)").performScrollTo().performClick()
         assertEquals("tel:132", siguienteMarcado().dataString)
+    }
+}
+
+class ArmarFichaTest {
+    @org.junit.Test
+    fun `lo vacio queda vacio para que la ficha diga sin informacion`() {
+        val d = cl.familia.salud.ui.emergencia.armarFicha(3, null, " ", "Diabetes", "",
+            listOf(Triple("Hija", "+56 9 1234 5678", "hija"), Triple("", "", ""))).getOrThrow()
+        org.junit.Assert.assertEquals(listOf(null, null, "Diabetes", null), listOf(d.grupoSanguineo, d.alergias, d.condiciones, d.dispositivos))
+        org.junit.Assert.assertEquals(1, d.contactos!!.size)
+        org.junit.Assert.assertTrue(cl.familia.salud.ui.emergencia.armarFicha(3, "O+", "", "", "", listOf(Triple("Hija", "llamar", ""))).isFailure)
     }
 }

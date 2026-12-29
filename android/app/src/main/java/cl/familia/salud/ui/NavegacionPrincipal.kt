@@ -39,6 +39,7 @@ import cl.familia.salud.ui.avisos.AdvertenciaPermisos
 import cl.familia.salud.ui.avisos.PantallaEstadoAvisos
 import cl.familia.salud.ui.avisos.SeccionPreferencias
 import cl.familia.salud.ui.emergencia.PantallaFichaEmergencia
+import cl.familia.salud.ui.emergencia.PantallaEditarFicha
 import cl.familia.salud.ui.familia.PantallaDispositivos
 import cl.familia.salud.ui.familia.PantallaFamilia
 import cl.familia.salud.ui.familia.PantallaIntegrante
@@ -120,7 +121,16 @@ fun NavegacionPrincipal(c: Contenedor, modifier: Modifier) {
                 }
                 rutasDocumentos(nav, c, { integrantes }, { documentoAbierto }, { documentoAbierto = it })
                 composable("emergencia/{id}", arguments = ID) { e ->
-                    PantallaFichaEmergencia(dao, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
+                    val id = e.arguments?.getString("id").orEmpty()
+                    val gestiona = integrantes.any { it.id == id && it.acceso == "gestionar" }
+                    PantallaFichaEmergencia(dao, id, { nav.popBackStack() }, if (gestiona) ({ nav.navigate("editar-emergencia/$id") }) else null)
+                }
+                composable("editar-emergencia/{id}", arguments = ID) { e ->
+                    val id = UUID.fromString(e.arguments?.getString("id"))
+                    PantallaEditarFicha({ llamar { repo.emergencia.ver(id) } },
+                        { d -> llamar { repo.emergencia.actualizar(id, d) }.also { c.sincronizar() } },
+                        { llamar { repo.emergencia.confirmar(id) }.also { c.sincronizar() } },
+                        { p -> llamar { repo.emergencia.pantallaBloqueada(id, p) }.also { c.sincronizar() } }) { nav.popBackStack() }
                 }
                 composable("familia") {
                     val vm = viewModel { CargaViewModel { llamar { repo.integrantes.listar() } } }
