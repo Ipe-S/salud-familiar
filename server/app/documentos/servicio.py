@@ -11,7 +11,7 @@ from app.familia import servicio as familia
 from app.familia.autorizacion import authorize
 from app.familia.servicio import Conflicto, NoEncontrado
 from app.models import (
-    Account, CareEvent, Document, DocumentLink, DocumentPage, HealthCenter, Member, Notice, Prescription,
+    Account, CareEvent, Document, DocumentLink, DocumentPage, GesCase, HealthCenter, Member, Notice, Prescription,
 )
 
 PAPELERA = timedelta(days=30)
@@ -73,15 +73,14 @@ def avisar_danado(db: Session, doc: Document) -> None:
 
 
 def vincular(db: Session, doc: Document, tipo: str, destino_id: uuid.UUID) -> None:
-    modelo = {"atencion": CareEvent, "receta": Prescription}.get(tipo)
-    if modelo is not None:
-        destino = db.get(modelo, destino_id)
-        if destino is None or destino.member_id != doc.member_id:
-            raise NoEncontrado
-        if tipo == "atencion" and doc.kind == "resultado" and destino.result_expected_on and destino.result_received_at is None:
-            destino.result_received_at = clock.now()  # el resultado llegó: deja de figurar como pendiente
-            destino.version += 1
-            destino.updated_at = clock.now()
+    modelo = {"atencion": CareEvent, "receta": Prescription, "caso_ges": GesCase}[tipo]
+    destino = db.get(modelo, destino_id)
+    if destino is None or destino.member_id != doc.member_id:
+        raise NoEncontrado
+    if tipo == "atencion" and doc.kind == "resultado" and destino.result_expected_on and destino.result_received_at is None:
+        destino.result_received_at = clock.now()  # el resultado llegó: deja de figurar como pendiente
+        destino.version += 1
+        destino.updated_at = clock.now()
     db.execute(insert(DocumentLink).values(document_id=doc.id, target_kind=tipo, target_id=destino_id)
                .on_conflict_do_nothing())
     db.commit()

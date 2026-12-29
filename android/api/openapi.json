@@ -4706,6 +4706,344 @@
           }
         }
       }
+    },
+    "/ges/catalogo": {
+      "get": {
+        "tags": [
+          "ges"
+        ],
+        "summary": "Catálogo GES vigente (número, nombre y enlace oficial)",
+        "operationId": "ver_catalogo",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalogo"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/integrantes/{integrante_id}/ges": {
+      "get": {
+        "tags": [
+          "ges"
+        ],
+        "summary": "Casos GES del integrante",
+        "operationId": "casos",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CasoGes"
+                  },
+                  "title": "Response Casos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ges"
+        ],
+        "summary": "Registrar un caso GES",
+        "operationId": "crear_caso",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CasoNuevo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasoGes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/ges/{caso_id}/etapas": {
+      "post": {
+        "tags": [
+          "ges"
+        ],
+        "summary": "Agregar una etapa con su fecha límite y origen",
+        "operationId": "agregar_etapa",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "caso_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caso Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtapaNueva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasoGes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/ges/{caso_id}/etapas/{etapa_id}": {
+      "patch": {
+        "tags": [
+          "ges"
+        ],
+        "summary": "Actualizar o marcar cumplida una etapa",
+        "operationId": "actualizar_etapa",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "caso_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caso Id"
+            }
+          },
+          {
+            "name": "etapa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Etapa Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtapaCambios"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasoGes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/ges/{caso_id}/cerrar": {
+      "post": {
+        "tags": [
+          "ges"
+        ],
+        "summary": "Cerrar el caso",
+        "operationId": "cerrar_caso",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "caso_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caso Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasoGes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5858,6 +6196,166 @@
         ],
         "title": "Cantidad"
       },
+      "CasoGes": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "integrante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Integrante Id"
+          },
+          "problema": {
+            "$ref": "#/components/schemas/ProblemaGes"
+          },
+          "version_catalogo": {
+            "type": "string",
+            "title": "Version Catalogo"
+          },
+          "notificado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notificado"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "cerrado"
+            ],
+            "title": "Estado"
+          },
+          "notas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas"
+          },
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/EtapaGes"
+            },
+            "type": "array",
+            "title": "Etapas"
+          },
+          "actualizado": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Actualizado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "integrante_id",
+          "problema",
+          "version_catalogo",
+          "notificado",
+          "estado",
+          "notas",
+          "etapas",
+          "actualizado"
+        ],
+        "title": "CasoGes"
+      },
+      "CasoNuevo": {
+        "properties": {
+          "problema": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Problema",
+            "description": "Número del problema en el catálogo vigente"
+          },
+          "notificado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notificado",
+            "description": "Fecha del formulario de constancia GES"
+          },
+          "notas": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "problema"
+        ],
+        "title": "CasoNuevo"
+      },
+      "Catalogo": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "decreto": {
+            "type": "string",
+            "title": "Decreto"
+          },
+          "vigente_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Vigente Desde"
+          },
+          "fuente": {
+            "type": "string",
+            "title": "Fuente"
+          },
+          "verificado": {
+            "type": "string",
+            "format": "date",
+            "title": "Verificado"
+          },
+          "problemas": {
+            "items": {
+              "$ref": "#/components/schemas/ProblemaGes"
+            },
+            "type": "array",
+            "title": "Problemas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "decreto",
+          "vigente_desde",
+          "fuente",
+          "verificado",
+          "problemas"
+        ],
+        "title": "Catalogo"
+      },
       "Centro": {
         "properties": {
           "nombre": {
@@ -6665,6 +7163,194 @@
           "aviso"
         ],
         "title": "Eliminacion"
+      },
+      "EtapaCambios": {
+        "properties": {
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "fecha_limite": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Limite"
+          },
+          "origen_fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origen Fecha"
+          },
+          "cumplida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplida"
+          }
+        },
+        "type": "object",
+        "title": "EtapaCambios"
+      },
+      "EtapaGes": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "confirmacion",
+              "diagnostico",
+              "tratamiento",
+              "seguimiento",
+              "otra"
+            ],
+            "title": "Tipo"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "fecha_limite": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Limite",
+            "description": "Ingresada por la persona desde su documentación; nunca calculada"
+          },
+          "origen_fecha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origen Fecha"
+          },
+          "cumplida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "descripcion",
+          "fecha_limite",
+          "origen_fecha",
+          "cumplida"
+        ],
+        "title": "EtapaGes"
+      },
+      "EtapaNueva": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "confirmacion",
+              "diagnostico",
+              "tratamiento",
+              "seguimiento",
+              "otra"
+            ],
+            "title": "Tipo"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "fecha_limite": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Limite"
+          },
+          "origen_fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origen Fecha",
+            "description": "Obligatorio si hay fecha límite"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "EtapaNueva"
       },
       "EventoHistorial": {
         "properties": {
@@ -7906,6 +8592,29 @@
           "privado"
         ],
         "title": "Privacidad"
+      },
+      "ProblemaGes": {
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "title": "Numero"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "enlace": {
+            "type": "string",
+            "title": "Enlace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numero",
+          "nombre",
+          "enlace"
+        ],
+        "title": "ProblemaGes"
       },
       "Receta": {
         "properties": {

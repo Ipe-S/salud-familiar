@@ -20,6 +20,7 @@ from app.familia.rutas_integrantes import ERRORES, error
 from app.atenciones import servicio as atenciones_servicio
 from app.atenciones import textos as atenciones_textos
 from app.avisos import escalamiento
+from app.ges import avisos as ges_avisos
 from app.retiros import avisos as retiros_avisos
 from app.familia import servicio as familia_servicio
 from app.familia.autorizacion import authorize
@@ -137,6 +138,10 @@ def _mensaje(db: Session, cuenta: Account, n, m: Member | None) -> str:
         if not authorize(familia_servicio.contexto(db, cuenta, m), "ver"):
             return "Hay un aviso familiar."
         return escalamiento.mensaje(db, n.kind, n.resource_id, m.name)
+    if n.kind in ges_avisos.TIPOS and n.resource_id and m is not None:
+        if not authorize(familia_servicio.contexto(db, cuenta, m), "ver"):
+            return "Hay un aviso familiar."
+        return ges_avisos.mensaje(db, n.kind, n.resource_id, m.name)
     if n.kind in retiros_avisos.TIPOS and n.resource_id and m is not None:
         if not authorize(familia_servicio.contexto(db, cuenta, m), "ver"):
             return "Hay un aviso familiar."

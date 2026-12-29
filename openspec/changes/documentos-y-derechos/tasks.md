@@ -17,7 +17,7 @@
 
 ## 3. Seguimiento GES
 
-- [ ] 3.1 Preparar el catálogo desde la Superintendencia de Salud con decreto y enlaces; verificar cantidad y nombres contra la fuente oficial
+- [x] 3.1 Preparar el catálogo desde la Superintendencia de Salud con decreto y enlaces; verificar cantidad y nombres contra la fuente oficial
 - [ ] 3.2 Implementar casos, etapas y plazos con origen; verificar que no existe ningún plazo calculado
 - [ ] 3.3 Implementar avisos y canales de reclamo; verificar con reloj simulado
 - [ ] 3.4 Documentar la actualización del catálogo en `docs/ges.md`; verificar cargando una versión de prueba

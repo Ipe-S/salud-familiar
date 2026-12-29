@@ -58,6 +58,16 @@ def _registrar_respaldo(db: Session, args: argparse.Namespace) -> None:
     print(f"Respaldo {args.destino} registrado: {args.estado}.")
 
 
+def _cargar_ges(db: Session, args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from app.ges import catalogo
+
+    v = catalogo.cargar_archivo(db, Path(args.archivo), activar=not args.sin_activar)
+    total = len(catalogo.json.loads(Path(args.archivo).read_text(encoding="utf-8"))["problemas"])
+    print(f"Catálogo GES {v.version} cargado: {total} problemas" + ("" if args.sin_activar else ", ahora vigente") + ".")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="Administración de cuentas.")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -86,6 +96,11 @@ def main(argv: list[str] | None = None) -> int:
     resp.add_argument("--verificacion", choices=["ok", "fallo"], help="Resultado de restic check")
     resp.add_argument("--error", help="Código corto del paso que falló, sin datos personales")
     resp.set_defaults(func=_registrar_respaldo)
+
+    ges = sub.add_parser("cargar-catalogo-ges", help="Carga una versión nueva del catálogo GES (docs/ges.md).")
+    ges.add_argument("archivo", help="Archivo JSON con versión, decreto, fuente y problemas")
+    ges.add_argument("--sin-activar", action="store_true", help="Cargarla sin reemplazar la vigente")
+    ges.set_defaults(func=_cargar_ges)
 
     args = parser.parse_args(argv)
     with Session(get_engine()) as db:

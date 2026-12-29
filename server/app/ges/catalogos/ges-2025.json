@@ -1,0 +1,460 @@
+{
+ "version": "2025-12",
+ "decreto": "Decreto Supremo N°29, de 2025, de los Ministerios de Salud y de Hacienda",
+ "vigente_desde": "2025-12-01",
+ "fuente": "https://auge.minsal.cl/",
+ "fuente_normativa": "https://www.superdesalud.gob.cl/app/uploads/2025/11/circular-if-n-517-2025.pdf",
+ "verificado": "2026-12-29",
+ "problemas": [
+  {
+   "numero": 1,
+   "nombre": "Enfermedad renal crónica etapa 4 y 5",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/1"
+  },
+  {
+   "numero": 2,
+   "nombre": "Cardiopatías congénitas operables",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/2"
+  },
+  {
+   "numero": 3,
+   "nombre": "Cáncer cervicouterino en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/3"
+  },
+  {
+   "numero": 4,
+   "nombre": "Alivio del dolor y cuidados paliativos por cáncer",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/4"
+  },
+  {
+   "numero": 5,
+   "nombre": "Infarto agudo del miocardio",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/5"
+  },
+  {
+   "numero": 6,
+   "nombre": "Diabetes mellitus tipo 1",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/6"
+  },
+  {
+   "numero": 7,
+   "nombre": "Diabetes mellitus tipo 2",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/7"
+  },
+  {
+   "numero": 8,
+   "nombre": "Cáncer de mama en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/8"
+  },
+  {
+   "numero": 9,
+   "nombre": "Disrafias espinales",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/9"
+  },
+  {
+   "numero": 10,
+   "nombre": "Tratamiento quirúrgico de escoliosis en personas menores de 25 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/10"
+  },
+  {
+   "numero": 11,
+   "nombre": "Tratamiento quirúrgico de cataratas",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/11"
+  },
+  {
+   "numero": 12,
+   "nombre": "Endoprótesis total de cadera en personas de 65 años y más con artrosis de cadera con limitación funcional severa",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/12"
+  },
+  {
+   "numero": 13,
+   "nombre": "Fisura labiopalatina",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/13"
+  },
+  {
+   "numero": 14,
+   "nombre": "Cáncer en personas menores de 15 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/14"
+  },
+  {
+   "numero": 15,
+   "nombre": "Esquizofrenia",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/15"
+  },
+  {
+   "numero": 16,
+   "nombre": "Cáncer de testículo en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/16"
+  },
+  {
+   "numero": 17,
+   "nombre": "Linfomas en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/17"
+  },
+  {
+   "numero": 18,
+   "nombre": "Síndrome de la inmunodeficiencia adquirida vih/sida",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/18"
+  },
+  {
+   "numero": 19,
+   "nombre": "Infección respiratoria aguda (Ira) de manejo ambulatorio en personas menores de 5 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/19"
+  },
+  {
+   "numero": 20,
+   "nombre": "Neumonía adquirida en la comunidad de manejo ambulatorio en personas de 65 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/20"
+  },
+  {
+   "numero": 21,
+   "nombre": "Hipertensión arterial primaria o esencial en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/21"
+  },
+  {
+   "numero": 22,
+   "nombre": "Epilepsia en personas desde 1 año y menores de 15 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/22"
+  },
+  {
+   "numero": 23,
+   "nombre": "Salud oral integral para niños y niñas de 6 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/23"
+  },
+  {
+   "numero": 24,
+   "nombre": "Prevención de parto prematuro",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/24"
+  },
+  {
+   "numero": 25,
+   "nombre": "Trastornos de generación del impulso y conducción en personas de 15 años y más, que requieren marcapasos",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/25"
+  },
+  {
+   "numero": 26,
+   "nombre": "Colecistectomía preventiva del cáncer de vesícula en personas de 35 a 49 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/26"
+  },
+  {
+   "numero": 27,
+   "nombre": "Cáncer gástrico",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/27"
+  },
+  {
+   "numero": 28,
+   "nombre": "Cáncer de próstata en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/28"
+  },
+  {
+   "numero": 29,
+   "nombre": "Vicios de refracción en personas de 65 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/29"
+  },
+  {
+   "numero": 30,
+   "nombre": "Estrabismo en personas menores de 9 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/30"
+  },
+  {
+   "numero": 31,
+   "nombre": "Retinopatía diabética",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/31"
+  },
+  {
+   "numero": 32,
+   "nombre": "Desprendimiento de retina regmatógeno no traumático",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/32"
+  },
+  {
+   "numero": 33,
+   "nombre": "Hemofilia",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/33"
+  },
+  {
+   "numero": 34,
+   "nombre": "Depresión en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/34"
+  },
+  {
+   "numero": 35,
+   "nombre": "Tratamiento de la hiperplasia benigna de la próstata en personas sintomáticas",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/35"
+  },
+  {
+   "numero": 36,
+   "nombre": "Ayudas técnicas para personas de 65 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/36"
+  },
+  {
+   "numero": 37,
+   "nombre": "Ataque cerebrovascular isquémico en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/37"
+  },
+  {
+   "numero": 38,
+   "nombre": "Enfermedad pulmonar obstructiva crónica de tratamiento ambulatorio",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/38"
+  },
+  {
+   "numero": 39,
+   "nombre": "Asma bronquial moderada y grave en personas menores de 15 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/39"
+  },
+  {
+   "numero": 40,
+   "nombre": "Síndrome de dificultad respiratoria en el recién nacido",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/40"
+  },
+  {
+   "numero": 41,
+   "nombre": "Tratamiento médico en personas de 55 años y más con artrosis de cadera y/o rodilla, leve o moderada",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/41"
+  },
+  {
+   "numero": 42,
+   "nombre": "Hemorragia subaracnoidea secundaria a ruptura",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/42"
+  },
+  {
+   "numero": 43,
+   "nombre": "Tumores primarios del sistema nervioso central en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/43"
+  },
+  {
+   "numero": 44,
+   "nombre": "Tratamiento quirúrgico de hernia del núcleo pulposo lumbar",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/44"
+  },
+  {
+   "numero": 45,
+   "nombre": "Leucemia en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/45"
+  },
+  {
+   "numero": 46,
+   "nombre": "Urgencia odontológica ambulatoria",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/46"
+  },
+  {
+   "numero": 47,
+   "nombre": "Salud oral integral de personas de 60 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/47"
+  },
+  {
+   "numero": 48,
+   "nombre": "Politraumatizado grave",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/48"
+  },
+  {
+   "numero": 49,
+   "nombre": "Traumatismo cráneo encefálico moderado o grave",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/49"
+  },
+  {
+   "numero": 50,
+   "nombre": "Trauma ocular grave",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/50"
+  },
+  {
+   "numero": 51,
+   "nombre": "Fibrosis quística",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/51"
+  },
+  {
+   "numero": 52,
+   "nombre": "Artritis reumatoidea",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/52"
+  },
+  {
+   "numero": 53,
+   "nombre": "Consumo perjudicial o dependencia de riesgo bajo a moderado de alcohol y drogas en personas menores de 20 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/53"
+  },
+  {
+   "numero": 54,
+   "nombre": "Analgesia del parto",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/54"
+  },
+  {
+   "numero": 55,
+   "nombre": "Gran quemado",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/55"
+  },
+  {
+   "numero": 56,
+   "nombre": "Hipoacusia bilateral en personas de 65 años y más que requieren uso de audífono",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/56"
+  },
+  {
+   "numero": 57,
+   "nombre": "Retinopatía del prematuro",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/57"
+  },
+  {
+   "numero": 58,
+   "nombre": "Displasia broncopulmonar del prematuro",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/58"
+  },
+  {
+   "numero": 59,
+   "nombre": "Hipoacusia neurosensorial bilateral del prematuro",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/59"
+  },
+  {
+   "numero": 60,
+   "nombre": "Epilepsia en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/60"
+  },
+  {
+   "numero": 61,
+   "nombre": "Asma bronquial en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/61"
+  },
+  {
+   "numero": 62,
+   "nombre": "Enfermedad de parkinson",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/62"
+  },
+  {
+   "numero": 63,
+   "nombre": "Artritis idiopática juvenil",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/63"
+  },
+  {
+   "numero": 64,
+   "nombre": "Prevención secundaria enfermedad renal crónica terminal",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/64"
+  },
+  {
+   "numero": 65,
+   "nombre": "Displasia luxante de caderas",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/65"
+  },
+  {
+   "numero": 66,
+   "nombre": "Salud oral integral de la persona gestante",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/66"
+  },
+  {
+   "numero": 67,
+   "nombre": "Esclerosis múltiple remitente recurrente",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/67"
+  },
+  {
+   "numero": 68,
+   "nombre": "Hepatitis crónica por virus hepatitis b",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/68"
+  },
+  {
+   "numero": 69,
+   "nombre": "Hepatitis crónica por virus hepatitis c",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/69"
+  },
+  {
+   "numero": 70,
+   "nombre": "Cáncer colorrectal en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/70"
+  },
+  {
+   "numero": 71,
+   "nombre": "Cáncer de ovario epitelial",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/71"
+  },
+  {
+   "numero": 72,
+   "nombre": "Cáncer vesical en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/72"
+  },
+  {
+   "numero": 73,
+   "nombre": "Osteosarcoma en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/73"
+  },
+  {
+   "numero": 74,
+   "nombre": "Tratamiento quirúrgico de lesiones crónicas de la válvula aórtica en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/74"
+  },
+  {
+   "numero": 75,
+   "nombre": "Trastorno bipolar en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/75"
+  },
+  {
+   "numero": 76,
+   "nombre": "Hipotiroidismo en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/76"
+  },
+  {
+   "numero": 77,
+   "nombre": "Hipoacusia moderada, severa y profunda en personas menores de 4 años",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/77"
+  },
+  {
+   "numero": 78,
+   "nombre": "Lupus eritematoso sistémico",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/78"
+  },
+  {
+   "numero": 79,
+   "nombre": "Tratamiento quirúrgico de lesiones crónicas de las válvulas mitral y tricúspide en personas de 15 años y más.",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/79"
+  },
+  {
+   "numero": 80,
+   "nombre": "Tratamiento de erradicación del helicobacter pylori",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/80"
+  },
+  {
+   "numero": 81,
+   "nombre": "Cáncer de pulmón en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/81"
+  },
+  {
+   "numero": 82,
+   "nombre": "Cáncer de tiroides en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/82"
+  },
+  {
+   "numero": 83,
+   "nombre": "Cáncer renal en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/83"
+  },
+  {
+   "numero": 84,
+   "nombre": "Mieloma múltiple en personas de 15 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/84"
+  },
+  {
+   "numero": 85,
+   "nombre": "Enfermedad de alzheimer y otras demencias",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/85"
+  },
+  {
+   "numero": 86,
+   "nombre": "Atención integral de salud en agresión sexual aguda",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/86"
+  },
+  {
+   "numero": 87,
+   "nombre": "Rehabilitación sars cov-2",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/87"
+  },
+  {
+   "numero": 88,
+   "nombre": "Tratamiento farmacológico tras alta hospitalaria por cirrosis hepática",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/88"
+  },
+  {
+   "numero": 89,
+   "nombre": "Tratamiento hospitalario para personas menores de 15 años con depresión grave refractaria o psicótica con riesgo suicida",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/89"
+  },
+  {
+   "numero": 90,
+   "nombre": "Cesación del consumo de tabaco en personas de 25 años y más",
+   "enlace": "https://auge.minsal.cl/problemasdesalud/lep/90"
+  }
+ ]
+}

@@ -47,6 +47,10 @@ TABLAS = {
     "document",
     "document_page",
     "document_link",
+    "ges_catalog_version",
+    "ges_problem",
+    "ges_case",
+    "ges_stage",
 }
 
 

@@ -8,6 +8,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Identity,
     Index,
     Integer,
@@ -651,3 +652,73 @@ class DocumentLink(Base):
     document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document.id", ondelete="CASCADE"), primary_key=True)
     target_kind: Mapped[str] = mapped_column(Text, primary_key=True)
     target_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+
+
+GES_CASE_STATUSES = ("activo", "cerrado")
+GES_STAGE_KINDS = ("confirmacion", "diagnostico", "tratamiento", "seguimiento", "otra")
+
+
+class GesCatalogVersion(Base):
+    __tablename__ = "ges_catalog_version"
+
+    version: Mapped[str] = mapped_column(Text, primary_key=True)
+    decree: Mapped[str] = mapped_column(Text)
+    valid_from: Mapped[date] = mapped_column(Date)
+    source: Mapped[str] = mapped_column(Text)
+    verified_on: Mapped[date] = mapped_column(Date)
+    active: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    loaded_at: Mapped[datetime] = created_at()
+
+
+class GesProblem(Base):
+    """Problema de salud del catálogo oficial: número, nombre y enlace. Sin plazos: no se infieren (design D3)."""
+
+    __tablename__ = "ges_problem"
+
+    version: Mapped[str] = mapped_column(ForeignKey("ges_catalog_version.version", ondelete="CASCADE"), primary_key=True)
+    number: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(Text)
+    link: Mapped[str] = mapped_column(Text)
+
+
+class GesCase(Base):
+    __tablename__ = "ges_case"
+    __table_args__ = (
+        CheckConstraint(f"status IN {GES_CASE_STATUSES}", name="status"),
+        ForeignKeyConstraint(["catalog_version", "problem_number"], ["ges_problem.version", "ges_problem.number"],
+                             name="fk_ges_case_problem"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    catalog_version: Mapped[str] = mapped_column(Text)
+    problem_number: Mapped[int] = mapped_column(Integer)
+    notified_on: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(Text, server_default="activo")
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = created_at()
+
+
+class GesStage(Base):
+    """Etapa de un caso. La fecha límite la ingresa la persona desde su documentación, con su origen."""
+
+    __tablename__ = "ges_stage"
+    __table_args__ = (
+        CheckConstraint(f"kind IN {GES_STAGE_KINDS}", name="kind"),
+        CheckConstraint("deadline IS NULL OR deadline_source IS NOT NULL", name="deadline_source"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    case_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("ges_case.id", ondelete="CASCADE"), index=True)
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    deadline: Mapped[date | None] = mapped_column(Date, index=True)
+    deadline_source: Mapped[str | None] = mapped_column(Text)
+    completed_on: Mapped[date | None] = mapped_column(Date)
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = created_at()
