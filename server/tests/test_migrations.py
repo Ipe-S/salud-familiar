@@ -29,6 +29,9 @@ TABLAS = {
     "deletion_request",
     "notice",
     "backup_run",
+    "therapy_series",
+    "care_event",
+    "care_event_share",
 }
 
 

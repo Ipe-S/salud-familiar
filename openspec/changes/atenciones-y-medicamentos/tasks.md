@@ -2,10 +2,10 @@
 
 ## 1. Atenciones
 
-- [ ] 1.1 Crear migraciones de `care_event` y `therapy_series`; verificar que suben y bajan sin errores
-- [ ] 1.2 Implementar tipos, estados y transiciones; verificar con pruebas de cada escenario de `care-events`
-- [ ] 1.3 Implementar preparación, acompañante, series y resultados pendientes; verificar el caso de ayuno del día anterior
-- [ ] 1.4 Implementar agenda combinada y choque de horario; verificar que un registro privado no aparece a terceros
+- [x] 1.1 Crear migraciones de `care_event` y `therapy_series`; verificar que suben y bajan sin errores
+- [x] 1.2 Implementar tipos, estados y transiciones; verificar con pruebas de cada escenario de `care-events`
+- [x] 1.3 Implementar preparación, acompañante, series y resultados pendientes; verificar el caso de ayuno del día anterior
+- [x] 1.4 Implementar agenda combinada y choque de horario; verificar que un registro privado no aparece a terceros
 - [ ] 1.5 Crear pantallas de agenda y atención; verificar que registrar una hora toma menos de 1 minuto en un teléfono real
 
 ## 2. Medicamentos y stock

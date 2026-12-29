@@ -1615,10 +1615,1719 @@
           }
         }
       }
+    },
+    "/agenda": {
+      "get": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Agenda familiar de los integrantes visibles",
+        "operationId": "agenda",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Integrante Id"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "control",
+                    "consulta",
+                    "terapia",
+                    "examen",
+                    "procedimiento",
+                    "dental",
+                    "vacuna",
+                    "urgencia"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Atencion"
+                  },
+                  "title": "Response Agenda"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/atenciones": {
+      "get": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Atenciones del integrante",
+        "operationId": "listar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          },
+          {
+            "name": "pendientes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Solo por agendar, en espera o con resultado pendiente",
+              "default": false,
+              "title": "Pendientes"
+            },
+            "description": "Solo por agendar, en espera o con resultado pendiente"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Atencion"
+                  },
+                  "title": "Response Listar"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Registrar una atención",
+        "operationId": "crear",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtencionNueva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoqueHorario"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/atenciones/{atencion_id}": {
+      "get": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Detalle de una atención",
+        "operationId": "detalle",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "atencion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Atencion Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Atencion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Modificar una atención",
+        "operationId": "modificar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "atencion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Atencion Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtencionCambios"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "Versión distinta o choque de horario"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/atenciones/{atencion_id}/estado": {
+      "post": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Cambiar el estado (confirmar, reprogramar, cancelar…)",
+        "operationId": "cambiar_estado",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "atencion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Atencion Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioEstado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Atencion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/atenciones/{atencion_id}/cerrar": {
+      "post": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Marcar como realizada, con resultados y próximo control",
+        "operationId": "cerrar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "atencion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Atencion Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cierre"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cerrada"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/atenciones/{atencion_id}/resultado-recibido": {
+      "post": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Marcar el resultado como recibido",
+        "operationId": "resultado_recibido",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "atencion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Atencion Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Atencion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/atenciones/{atencion_id}/acompanante": {
+      "put": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Asignar o quitar el acompañante",
+        "operationId": "asignar_acompanante",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "atencion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Atencion Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acompanante"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoqueHorario"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/atenciones/{atencion_id}/acompanar": {
+      "post": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Ofrecerse como acompañante",
+        "operationId": "acompanar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "atencion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Atencion Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Aceptar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoqueHorario"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/atenciones/{atencion_id}/privacidad": {
+      "put": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Marcar como privada (solo el titular)",
+        "operationId": "privacidad",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "atencion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Atencion Id"
+            }
+          },
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Privacidad"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Atencion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrantes/{integrante_id}/series": {
+      "get": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Series de terapia y su avance",
+        "operationId": "series",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Serie"
+                  },
+                  "title": "Response Series"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "atenciones"
+        ],
+        "summary": "Crear una serie de terapia",
+        "operationId": "crear_serie",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "integrante_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Integrante Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SerieNueva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Serie"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Aceptar": {
+        "properties": {
+          "forzar": {
+            "type": "boolean",
+            "title": "Forzar",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "Aceptar"
+      },
+      "Acompanante": {
+        "properties": {
+          "cuenta_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuenta Id"
+          },
+          "forzar": {
+            "type": "boolean",
+            "title": "Forzar",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "cuenta_id"
+        ],
+        "title": "Acompanante"
+      },
+      "Atencion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "integrante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Integrante Id"
+          },
+          "integrante": {
+            "type": "string",
+            "title": "Integrante"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "control",
+              "consulta",
+              "terapia",
+              "examen",
+              "procedimiento",
+              "dental",
+              "vacuna",
+              "urgencia"
+            ],
+            "title": "Tipo"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "por_agendar",
+              "lista_espera",
+              "agendada",
+              "confirmada",
+              "realizada",
+              "inasistencia",
+              "cancelada",
+              "reprogramada"
+            ],
+            "title": "Estado"
+          },
+          "especialidad": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Especialidad"
+          },
+          "centro_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centro Id"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          },
+          "duracion_minutos": {
+            "type": "integer",
+            "title": "Duracion Minutos"
+          },
+          "zona_horaria": {
+            "type": "string",
+            "title": "Zona Horaria"
+          },
+          "modalidad": {
+            "type": "string",
+            "enum": [
+              "presencial",
+              "telemedicina"
+            ],
+            "title": "Modalidad"
+          },
+          "profesional": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profesional"
+          },
+          "requiere_acompanante": {
+            "type": "boolean",
+            "title": "Requiere Acompanante"
+          },
+          "acompanante_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acompanante Id"
+          },
+          "acompanante": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acompanante"
+          },
+          "preparacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparacion"
+          },
+          "preparacion_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparacion Desde"
+          },
+          "llevar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llevar"
+          },
+          "emitida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emitida"
+          },
+          "dias_en_espera": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias En Espera"
+          },
+          "sugerida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sugerida"
+          },
+          "recordatorios_minutos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordatorios Minutos"
+          },
+          "serie_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serie Id"
+          },
+          "notas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas"
+          },
+          "resultado_esperado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Esperado"
+          },
+          "resultado_recibido": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Recibido"
+          },
+          "privado": {
+            "type": "boolean",
+            "title": "Privado"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "actualizada": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Actualizada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "integrante_id",
+          "integrante",
+          "tipo",
+          "estado",
+          "especialidad",
+          "centro_id",
+          "fecha",
+          "duracion_minutos",
+          "zona_horaria",
+          "modalidad",
+          "profesional",
+          "requiere_acompanante",
+          "acompanante_id",
+          "acompanante",
+          "preparacion",
+          "preparacion_desde",
+          "llevar",
+          "emitida",
+          "dias_en_espera",
+          "sugerida",
+          "recordatorios_minutos",
+          "serie_id",
+          "notas",
+          "resultado_esperado",
+          "resultado_recibido",
+          "privado",
+          "version",
+          "actualizada"
+        ],
+        "title": "Atencion"
+      },
+      "AtencionCambios": {
+        "properties": {
+          "especialidad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Especialidad"
+          },
+          "centro_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centro Id"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha",
+            "description": "Fecha y hora con zona, por ejemplo 2027-01-15T08:30:00-03:00"
+          },
+          "duracion_minutos": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1440.0,
+                "minimum": 5.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Minutos"
+          },
+          "zona_horaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Horaria"
+          },
+          "modalidad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "presencial",
+                  "telemedicina"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidad"
+          },
+          "profesional": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profesional"
+          },
+          "requiere_acompanante": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requiere Acompanante"
+          },
+          "preparacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparacion"
+          },
+          "preparacion_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparacion Desde",
+            "description": "Desde cuándo rige la preparación, por ejemplo el inicio del ayuno"
+          },
+          "llevar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llevar"
+          },
+          "emitida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emitida",
+            "description": "Fecha de emisión de la orden o interconsulta"
+          },
+          "sugerida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sugerida",
+            "description": "Fecha sugerida para agendar"
+          },
+          "recordatorios_minutos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array",
+                "maxItems": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordatorios Minutos",
+            "description": "Por defecto 7 días, 1 día y 3 horas antes"
+          },
+          "serie_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serie Id"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "control",
+                  "consulta",
+                  "terapia",
+                  "examen",
+                  "procedimiento",
+                  "dental",
+                  "vacuna",
+                  "urgencia"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "Versión que se editó; si otra persona guardó antes, la respuesta es 409"
+          },
+          "forzar": {
+            "type": "boolean",
+            "title": "Forzar",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "AtencionCambios"
+      },
+      "AtencionNueva": {
+        "properties": {
+          "especialidad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Especialidad"
+          },
+          "centro_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centro Id"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha",
+            "description": "Fecha y hora con zona, por ejemplo 2027-01-15T08:30:00-03:00"
+          },
+          "duracion_minutos": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1440.0,
+                "minimum": 5.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Minutos"
+          },
+          "zona_horaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Horaria"
+          },
+          "modalidad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "presencial",
+                  "telemedicina"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidad"
+          },
+          "profesional": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profesional"
+          },
+          "requiere_acompanante": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requiere Acompanante"
+          },
+          "preparacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparacion"
+          },
+          "preparacion_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparacion Desde",
+            "description": "Desde cuándo rige la preparación, por ejemplo el inicio del ayuno"
+          },
+          "llevar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llevar"
+          },
+          "emitida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emitida",
+            "description": "Fecha de emisión de la orden o interconsulta"
+          },
+          "sugerida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sugerida",
+            "description": "Fecha sugerida para agendar"
+          },
+          "recordatorios_minutos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array",
+                "maxItems": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordatorios Minutos",
+            "description": "Por defecto 7 días, 1 día y 3 horas antes"
+          },
+          "serie_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serie Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "control",
+              "consulta",
+              "terapia",
+              "examen",
+              "procedimiento",
+              "dental",
+              "vacuna",
+              "urgencia"
+            ],
+            "title": "Tipo"
+          },
+          "en_espera": {
+            "type": "boolean",
+            "title": "En Espera",
+            "description": "Sin fecha: queda en lista de espera en vez de «por agendar»",
+            "default": false
+          },
+          "acompanante_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acompanante Id"
+          },
+          "forzar": {
+            "type": "boolean",
+            "title": "Forzar",
+            "description": "Guardar aunque el acompañante tenga otra atención a esa hora",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "AtencionNueva"
+      },
       "Aviso": {
         "properties": {
           "id": {
@@ -1666,6 +3375,41 @@
           "creado"
         ],
         "title": "Aviso"
+      },
+      "CambioEstado": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "por_agendar",
+              "lista_espera",
+              "agendada",
+              "confirmada",
+              "realizada",
+              "inasistencia",
+              "cancelada",
+              "reprogramada"
+            ],
+            "title": "Estado"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "CambioEstado"
       },
       "Centro": {
         "properties": {
@@ -1853,6 +3597,93 @@
           "tipo"
         ],
         "title": "CentroNuevo"
+      },
+      "Cerrada": {
+        "properties": {
+          "atencion": {
+            "$ref": "#/components/schemas/Atencion"
+          },
+          "proximo_control": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Atencion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "atencion",
+          "proximo_control"
+        ],
+        "title": "Cerrada"
+      },
+      "ChoqueHorario": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "choques": {
+            "items": {
+              "$ref": "#/components/schemas/Atencion"
+            },
+            "type": "array",
+            "title": "Choques"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "choques"
+        ],
+        "title": "ChoqueHorario"
+      },
+      "Cierre": {
+        "properties": {
+          "notas": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas"
+          },
+          "resultado_esperado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Esperado"
+          },
+          "proximo_control_meses": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 36.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proximo Control Meses"
+          }
+        },
+        "type": "object",
+        "title": "Cierre"
       },
       "Codigo": {
         "properties": {
@@ -2723,6 +4554,28 @@
         ],
         "title": "PrevisionNueva"
       },
+      "Privacidad": {
+        "properties": {
+          "privado": {
+            "type": "boolean",
+            "title": "Privado"
+          },
+          "cuentas": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Cuentas",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "privado"
+        ],
+        "title": "Privacidad"
+      },
       "Renovacion": {
         "properties": {
           "token_renovacion": {
@@ -2810,6 +4663,98 @@
           "aseguradora"
         ],
         "title": "SeguroNuevo"
+      },
+      "Serie": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "kinesiologia",
+              "fonoaudiologia",
+              "terapia_ocupacional",
+              "psicologia",
+              "otra"
+            ],
+            "title": "Tipo"
+          },
+          "sesiones": {
+            "type": "integer",
+            "title": "Sesiones"
+          },
+          "realizadas": {
+            "type": "integer",
+            "title": "Realizadas"
+          },
+          "pendientes": {
+            "type": "integer",
+            "title": "Pendientes"
+          },
+          "notas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "sesiones",
+          "realizadas",
+          "pendientes",
+          "notas"
+        ],
+        "title": "Serie"
+      },
+      "SerieNueva": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "kinesiologia",
+              "fonoaudiologia",
+              "terapia_ocupacional",
+              "psicologia",
+              "otra"
+            ],
+            "title": "Tipo"
+          },
+          "sesiones": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Sesiones"
+          },
+          "notas": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "sesiones"
+        ],
+        "title": "SerieNueva"
       },
       "Sesion": {
         "properties": {

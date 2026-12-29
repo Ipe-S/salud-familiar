@@ -9,7 +9,9 @@ from datetime import date, datetime
 from sqlalchemy import event, inspect
 from sqlalchemy.orm import Session
 
-from app.models import AccessGrant, AuditEvent, HealthCoverage, Member, MemberHealthCenter, SupplementaryInsurance
+from app.models import (
+    AccessGrant, AuditEvent, CareEvent, HealthCoverage, Member, MemberHealthCenter, SupplementaryInsurance, TherapySeries,
+)
 
 AUDITADOS = {
     Member: "integrante",
@@ -17,8 +19,10 @@ AUDITADOS = {
     SupplementaryInsurance: "seguro",
     MemberHealthCenter: "centro_integrante",
     AccessGrant: "permiso",
+    CareEvent: "atencion",
+    TherapySeries: "serie_terapia",
 }
-IGNORADOS = {"created_at"}
+IGNORADOS = {"created_at", "updated_at", "version"}
 ACTOR = "actor"
 
 

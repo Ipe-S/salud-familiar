@@ -1,3 +1,4 @@
+import json
 import uuid
 from typing import Annotated
 
@@ -16,7 +17,11 @@ from app.familia import invitaciones, permisos
 from app.familia.dependencias import Admin, Basico, Gestionar
 from app.familia.autorizacion import puede_administrar_permisos
 from app.familia.rutas_integrantes import ERRORES, error
-from app.models import Account, AuditEvent, Member
+from app.atenciones import servicio as atenciones_servicio
+from app.atenciones import textos as atenciones_textos
+from app.familia import servicio as familia_servicio
+from app.familia.autorizacion import authorize
+from app.models import Account, AuditEvent, CareEvent, HealthCenter, Member
 
 router = APIRouter(tags=["familia"])
 DB = Annotated[Session, Depends(get_db)]
@@ -90,7 +95,7 @@ MENSAJES = {
 def avisos(sesion: Actual, db: DB) -> list[e.Aviso]:
     return [
         e.Aviso(id=n.id, tipo=n.kind, integrante_id=n.member_id, leido=n.read_at is not None, creado=n.created_at,
-                mensaje=MENSAJES.get(n.kind, "").format(nombre=m.name if m else ""))
+                mensaje=_mensaje(db, sesion.account, n, m))
         for n, m in permisos.avisos(db, sesion.account)
     ]
 
@@ -111,5 +116,23 @@ def historial(a: Gestionar, db: DB, limite: Annotated[int, Query(ge=1, le=500)] 
         .order_by(AuditEvent.occurred_at.desc(), AuditEvent.id.desc()).limit(limite)
     ).tuples()
     return [e.EventoHistorial(fecha=ev.occurred_at, usuario=u, accion=ev.action, recurso=ev.resource,
-                              recurso_id=ev.resource_id, antes=ev.old_values, despues=ev.new_values)
+                              recurso_id=ev.resource_id, antes=_textos(ev.old_values), despues=_textos(ev.new_values))
             for ev, u in filas]
+
+
+def _mensaje(db: Session, cuenta: Account, n, m: Member | None) -> str:
+    if n.kind.startswith("atencion_") and n.resource_id and m is not None:
+        ev = db.get(CareEvent, uuid.UUID(n.resource_id.split(":")[0]))
+        if ev is None:
+            return "La atención de este aviso ya no existe."
+        if not authorize(familia_servicio.contexto(db, cuenta, m), "ver", atenciones_servicio.privacidad(db, ev)):
+            return "Hay un aviso familiar."
+        centro = db.get(HealthCenter, ev.center_id).name if ev.center_id else None
+        return atenciones_textos.mensaje(n.kind, ev, m.name, centro)
+    return MENSAJES.get(n.kind, "").format(nombre=m.name if m else "")
+
+
+def _textos(valores: dict | None) -> dict[str, str | None] | None:
+    if valores is None:
+        return None
+    return {k: v if v is None or isinstance(v, str) else json.dumps(v, ensure_ascii=False) for k, v in valores.items()}

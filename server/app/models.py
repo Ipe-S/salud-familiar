@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Identity,
+    Index,
     Integer,
     MetaData,
     Text,
@@ -16,7 +17,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 CHILE_TIMEZONES = ("America/Santiago", "America/Punta_Arenas", "America/Coyhaique", "Pacific/Easter")
@@ -235,15 +236,22 @@ class DeletionRequest(Base):
 
 
 class Notice(Base):
-    """Aviso dentro de la app. No contiene datos de salud: solo el tipo y el integrante."""
+    """Aviso dentro de la app. Guarda solo el tipo, el integrante y el registro; el texto se arma al leerlo.
+    `resource_id` identifica el registro y el momento (por ejemplo, una atención y su recordatorio)."""
 
     __tablename__ = "notice"
-    __table_args__ = (UniqueConstraint("account_id", "member_id", "kind"),)
+    __table_args__ = (
+        Index("uq_notice_integrante", "account_id", "member_id", "kind", unique=True,
+              postgresql_where=text("resource_id IS NULL AND member_id IS NOT NULL")),
+        Index("uq_notice_recurso", "account_id", "kind", "resource_id", unique=True,
+              postgresql_where=text("resource_id IS NOT NULL")),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
     member_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(Text)
+    resource_id: Mapped[str | None] = mapped_column(Text)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()
 
@@ -261,3 +269,88 @@ class BackupRun(Base):
     size_bytes: Mapped[int | None] = mapped_column(BigInteger)
     integrity_ok: Mapped[bool | None] = mapped_column(Boolean)
     error: Mapped[str | None] = mapped_column(Text)
+
+
+EVENT_KINDS = ("control", "consulta", "terapia", "examen", "procedimiento", "dental", "vacuna", "urgencia")
+EVENT_STATUSES = (
+    "por_agendar", "lista_espera", "agendada", "confirmada",
+    "realizada", "inasistencia", "cancelada", "reprogramada",
+)
+SERIES_KINDS = ("kinesiologia", "fonoaudiologia", "terapia_ocupacional", "psicologia", "otra")
+
+
+def version_column() -> Mapped[int]:
+    return mapped_column(Integer, server_default=text("1"))
+
+
+class TherapySeries(Base):
+    __tablename__ = "therapy_series"
+    __table_args__ = (
+        CheckConstraint(f"kind IN {SERIES_KINDS}", name="kind"),
+        CheckConstraint("sessions_prescribed > 0", name="sessions_prescribed"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    sessions_prescribed: Mapped[int] = mapped_column(Integer)
+    notes: Mapped[str | None] = mapped_column(Text)
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = created_at()
+
+
+class CareEvent(Base):
+    """Atención de salud. Los instantes se guardan en UTC junto con la zona del lugar (design D8)."""
+
+    __tablename__ = "care_event"
+    __table_args__ = (
+        CheckConstraint(f"kind IN {EVENT_KINDS}", name="kind"),
+        CheckConstraint(f"status IN {EVENT_STATUSES}", name="status"),
+        CheckConstraint("modality IN ('presencial', 'telemedicina')", name="modality"),
+        CheckConstraint(
+            "status NOT IN ('agendada', 'confirmada', 'reprogramada', 'realizada') OR starts_at IS NOT NULL",
+            name="starts_at",
+        ),
+        CheckConstraint("duration_minutes > 0", name="duration_minutes"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text)
+    specialty: Mapped[str | None] = mapped_column(Text)
+    center_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("health_center.id", ondelete="SET NULL"))
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    duration_minutes: Mapped[int] = mapped_column(Integer, server_default=text("60"))
+    timezone: Mapped[str] = mapped_column(Text, server_default="America/Santiago")
+    modality: Mapped[str] = mapped_column(Text, server_default="presencial")
+    professional: Mapped[str | None] = mapped_column(Text)
+    requires_companion: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    companion_account_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("account.id", ondelete="SET NULL"), index=True)
+    preparation: Mapped[str | None] = mapped_column(Text)
+    preparation_starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    items_to_bring: Mapped[str | None] = mapped_column(Text)
+    issued_on: Mapped[date | None] = mapped_column(Date)
+    due_on: Mapped[date | None] = mapped_column(Date)
+    reminder_minutes: Mapped[list[int] | None] = mapped_column(ARRAY(Integer))
+    series_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("therapy_series.id", ondelete="SET NULL"), index=True)
+    notes: Mapped[str | None] = mapped_column(Text)
+    result_expected_on: Mapped[date | None] = mapped_column(Date)
+    result_received_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    private: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("account.id", ondelete="SET NULL"))
+    version: Mapped[int] = version_column()
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = created_at()
+
+
+class CareEventShare(Base):
+    """Cuentas que el titular eligió para ver una atención privada."""
+
+    __tablename__ = "care_event_share"
+
+    event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("care_event.id", ondelete="CASCADE"), primary_key=True)
+    account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"), primary_key=True)

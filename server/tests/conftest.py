@@ -105,3 +105,8 @@ def dar_permiso(client, familia, integrante_id, usuario, nivel, como="admin.prue
     cuenta_id = familia["cuentas"][usuario].id
     return client.put(f"/integrantes/{integrante_id}/permisos/{cuenta_id}", json={"nivel": nivel},
                       headers=familia["t"][como])
+
+
+def nueva_atencion(client, headers, integrante, **datos):
+    datos = {"tipo": "control", **datos}
+    return client.post(f"/integrantes/{integrante}/atenciones", json=datos, headers=headers)
