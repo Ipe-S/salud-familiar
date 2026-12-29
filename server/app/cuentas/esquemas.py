@@ -49,3 +49,7 @@ class UsoRecuperacion(BaseModel):
     usuario: str = Field(min_length=1, max_length=64)
     codigo: str = Field(min_length=1, max_length=32)
     contrasena_nueva: str = Field(min_length=1, max_length=256)
+
+
+class TokenPush(BaseModel):
+    token: str = Field(min_length=10, max_length=4096, description="Token de Firebase Cloud Messaging del dispositivo")

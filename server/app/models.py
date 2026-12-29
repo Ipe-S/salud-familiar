@@ -388,6 +388,8 @@ class Medication(Base):
     ends_on: Mapped[date | None] = mapped_column(Date)
     permanent: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     low_stock_days: Mapped[int] = mapped_column(Integer, server_default=text("7"))
+    escalate_first_minutes: Mapped[int] = mapped_column(Integer, server_default=text("30"))
+    escalate_next_minutes: Mapped[int] = mapped_column(Integer, server_default=text("60"))
     status: Mapped[str] = mapped_column(Text, server_default="activo")
     status_reason: Mapped[str | None] = mapped_column(Text)
     status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -534,3 +536,28 @@ class ContactChannel(Base):
     source_url: Mapped[str] = mapped_column(Text)
     reviewed_on: Mapped[date] = mapped_column(Date)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+OUTBOX_STATUSES = ("pendiente", "enviado", "fallido", "sin_dispositivo")
+
+
+class NotificationOutbox(Base):
+    """Push pendiente de enviar. El mensaje externo es siempre genérico: el detalle se lee en la app (design D1)."""
+
+    __tablename__ = "notification_outbox"
+    __table_args__ = (
+        UniqueConstraint("account_id", "unique_key"),
+        CheckConstraint(f"status IN {OUTBOX_STATUSES}", name="status"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    unique_key: Mapped[str] = mapped_column(Text)
+    critical: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    status: Mapped[str] = mapped_column(Text, server_default="pendiente", index=True)
+    attempts: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at()

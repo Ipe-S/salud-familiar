@@ -30,8 +30,8 @@
 ## 5. Avisos
 
 - [ ] 5.1 Implementar alarmas locales con reinicio y cambio de zona horaria; verificar en modo avión y después de reiniciar
-- [ ] 5.2 Implementar `notification_outbox` y el envío FCM; verificar con una prueba que el mensaje no contiene datos de salud
-- [ ] 5.3 Implementar escalamiento y su cancelación; verificar con reloj simulado y sin avisos duplicados
+- [x] 5.2 Implementar `notification_outbox` y el envío FCM; verificar con una prueba que el mensaje no contiene datos de salud
+- [x] 5.3 Implementar escalamiento y su cancelación; verificar con reloj simulado y sin avisos duplicados
 - [ ] 5.4 Implementar sincronización periódica de respaldo; verificar en un teléfono con FCM bloqueado
 - [ ] 5.5 Crear el asistente de permisos y la alarma de prueba; verificar en las marcas de teléfono que usa la familia
 - [ ] 5.6 Documentar la configuración por marca en `docs/avisos.md`; verificar siguiendo la guía en un teléfono recién instalado

@@ -16,7 +16,8 @@ from app.models import Account, Dose, Medication, MedicationVersion, Member, Sto
 VENTANA_ATRAS = timedelta(days=7)
 HORIZONTE = timedelta(days=14)
 VERSIONADOS = ("name", "active_ingredient", "presentation", "dose_text", "units_per_dose", "route", "critical",
-               "instructions", "schedule", "timezone", "starts_on", "ends_on", "permanent", "status", "status_reason")
+               "instructions", "schedule", "timezone", "starts_on", "ends_on", "permanent", "status", "status_reason",
+               "escalate_first_minutes", "escalate_next_minutes")
 
 
 class VersionDistinta(Exception):

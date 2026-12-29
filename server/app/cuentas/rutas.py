@@ -100,3 +100,17 @@ def usar_recuperacion(datos: esquemas.UsoRecuperacion, db: DB) -> Response:
     except servicio.CodigoInvalido:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "El código no es válido o ya venció.") from None
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/dispositivos/actual/push", status_code=status.HTTP_204_NO_CONTENT, summary="Registrar el token de push de este dispositivo")
+def registrar_push(datos: esquemas.TokenPush, sesion: Actual, db: DB) -> Response:
+    sesion.device.push_token = datos.token
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete("/dispositivos/actual/push", status_code=status.HTTP_204_NO_CONTENT, summary="Dejar de recibir push en este dispositivo")
+def quitar_push(sesion: Actual, db: DB) -> Response:
+    sesion.device.push_token = None
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

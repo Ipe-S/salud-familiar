@@ -41,6 +41,8 @@ class TratamientoDatos(BaseModel):
     termino: date | None = None
     permanente: bool = False
     aviso_stock_dias: int = Field(7, ge=1, le=90)
+    escalar_minutos: int = Field(30, ge=5, le=24 * 60, description="Si es crítico: minutos sin confirmación antes de avisar al cuidador principal")
+    escalar_siguiente_minutos: int = Field(60, ge=5, le=24 * 60, description="Minutos antes de avisar al siguiente cuidador")
 
 
 class TratamientoNuevo(TratamientoDatos):
@@ -77,6 +79,8 @@ class Tratamiento(BaseModel):
     termino: date | None
     permanente: bool
     aviso_stock_dias: int
+    escalar_minutos: int
+    escalar_siguiente_minutos: int
     estado: EstadoTratamiento
     motivo_estado: str | None
     resumen: str

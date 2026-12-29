@@ -31,6 +31,7 @@ def _datos(t: e.TratamientoDatos) -> dict:
         "dose_text": t.dosis.strip(), "units_per_dose": t.unidades_por_toma, "route": t.via, "critical": t.critico,
         "instructions": t.indicaciones, "schedule": t.horario.regla(), "timezone": t.zona_horaria,
         "starts_on": t.inicio, "ends_on": t.termino, "permanent": t.permanente, "low_stock_days": t.aviso_stock_dias,
+        "escalate_first_minutes": t.escalar_minutos, "escalate_next_minutes": t.escalar_siguiente_minutos,
     }
 
 
@@ -46,7 +47,8 @@ def tratamiento(db: Session, med: Medication) -> e.Tratamiento:
         presentacion=med.presentation, dosis=med.dose_text, unidades_por_toma=med.units_per_dose, via=med.route,
         critico=med.critical, indicaciones=med.instructions, horario=e.Horario(**med.schedule),
         zona_horaria=med.timezone, inicio=med.starts_on, termino=med.ends_on, permanente=med.permanent,
-        aviso_stock_dias=med.low_stock_days, estado=med.status, motivo_estado=med.status_reason,
+        aviso_stock_dias=med.low_stock_days, escalar_minutos=med.escalate_first_minutes,
+        escalar_siguiente_minutos=med.escalate_next_minutes, estado=med.status, motivo_estado=med.status_reason,
         resumen=_resumen(med), stock=cantidad, dias_restantes=servicio.dias_restantes(med, cantidad),
         version=med.version, actualizado=med.updated_at,
     )

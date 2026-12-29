@@ -283,6 +283,62 @@
         }
       }
     },
+    "/dispositivos/actual/push": {
+      "put": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Registrar el token de push de este dispositivo",
+        "operationId": "registrar_push",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenPush"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Dejar de recibir push en este dispositivo",
+        "operationId": "quitar_push",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/integrantes": {
       "get": {
         "tags": [
@@ -7240,6 +7296,22 @@
         ],
         "title": "Stock"
       },
+      "TokenPush": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 10,
+            "title": "Token",
+            "description": "Token de Firebase Cloud Messaging del dispositivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "TokenPush"
+      },
       "Toma": {
         "properties": {
           "id": {
@@ -7418,6 +7490,14 @@
             "type": "integer",
             "title": "Aviso Stock Dias"
           },
+          "escalar_minutos": {
+            "type": "integer",
+            "title": "Escalar Minutos"
+          },
+          "escalar_siguiente_minutos": {
+            "type": "integer",
+            "title": "Escalar Siguiente Minutos"
+          },
           "estado": {
             "type": "string",
             "enum": [
@@ -7485,6 +7565,8 @@
           "termino",
           "permanente",
           "aviso_stock_dias",
+          "escalar_minutos",
+          "escalar_siguiente_minutos",
           "estado",
           "motivo_estado",
           "resumen",
@@ -7622,6 +7704,22 @@
             "minimum": 1.0,
             "title": "Aviso Stock Dias",
             "default": 7
+          },
+          "escalar_minutos": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 5.0,
+            "title": "Escalar Minutos",
+            "description": "Si es crítico: minutos sin confirmación antes de avisar al cuidador principal",
+            "default": 30
+          },
+          "escalar_siguiente_minutos": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 5.0,
+            "title": "Escalar Siguiente Minutos",
+            "description": "Minutos antes de avisar al siguiente cuidador",
+            "default": 60
           },
           "confirmado": {
             "type": "boolean",
@@ -7771,6 +7869,22 @@
             "minimum": 1.0,
             "title": "Aviso Stock Dias",
             "default": 7
+          },
+          "escalar_minutos": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 5.0,
+            "title": "Escalar Minutos",
+            "description": "Si es crítico: minutos sin confirmación antes de avisar al cuidador principal",
+            "default": 30
+          },
+          "escalar_siguiente_minutos": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 5.0,
+            "title": "Escalar Siguiente Minutos",
+            "description": "Minutos antes de avisar al siguiente cuidador",
+            "default": 60
           }
         },
         "type": "object",
@@ -7909,6 +8023,22 @@
             "minimum": 1.0,
             "title": "Aviso Stock Dias",
             "default": 7
+          },
+          "escalar_minutos": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 5.0,
+            "title": "Escalar Minutos",
+            "description": "Si es crítico: minutos sin confirmación antes de avisar al cuidador principal",
+            "default": 30
+          },
+          "escalar_siguiente_minutos": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 5.0,
+            "title": "Escalar Siguiente Minutos",
+            "description": "Minutos antes de avisar al siguiente cuidador",
+            "default": 60
           },
           "confirmado": {
             "type": "boolean",

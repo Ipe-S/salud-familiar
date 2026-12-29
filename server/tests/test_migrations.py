@@ -41,6 +41,7 @@ TABLAS = {
     "pickup",
     "pickup_item",
     "contact_channel",
+    "notification_outbox",
 }
 
 
