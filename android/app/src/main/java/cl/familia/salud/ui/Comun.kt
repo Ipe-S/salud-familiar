@@ -18,7 +18,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.Checkbox
@@ -78,13 +79,14 @@ fun MensajeError(texto: String?) {
 @Composable
 fun BotonPrincipal(texto: String, alPresionar: () -> Unit, habilitado: Boolean = true) {
     Button(alPresionar, enabled = habilitado, modifier = Modifier.fillMaxWidth().heightIn(min = ALTO_TACTIL)) {
-        Text(texto)
+        Text(texto, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
+/** Acción secundaria: tonal, bien visible pero sin competir con la principal. */
 fun BotonSecundario(texto: String, alPresionar: () -> Unit) {
-    OutlinedButton(alPresionar, modifier = Modifier.fillMaxWidth().heightIn(min = ALTO_TACTIL)) { Text(texto) }
+    FilledTonalButton(alPresionar, modifier = Modifier.fillMaxWidth().heightIn(min = ALTO_TACTIL)) { Text(texto, textAlign = TextAlign.Center) }
 }
 
 @Composable

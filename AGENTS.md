@@ -32,3 +32,4 @@
 - Sincronización sin push: WorkManager periódico más un "despertador" (`alarmas/Despertador.kt`, alarma exacta aun en reposo cada 15 min que lanza un trabajo urgente). Los avisos del servidor llegan en `/sincronizacion` (`avisos`) y `alarmas/Notificador.kt` los muestra una vez.
 - Para saber si un teléfono sincroniza solo: en el servidor, `device.last_used_at` y `device.app_version` (la app envía `User-Agent: SaludFamiliar/<versión> (Android <n>)`); en los registros de la API, una sincronización en segundo plano es `GET /sincronizacion` sin otras rutas de pantallas alrededor.
 - Al pasar `timeout` al exec, el valor es en milisegundos; en Windows el `cd` relativo falla si `workdir` ya apunta a esa carpeta y corta toda la cadena `&&`.
+- Capturas de diseño sin teléfono: las pruebas `captura ...` de `PantallasAgendaTest` (gráficos nativos de Robolectric) dejan PNG en `android/app/build/capturas/`; se dibuja la vista raíz porque `captureToImage` se agota en Robolectric.

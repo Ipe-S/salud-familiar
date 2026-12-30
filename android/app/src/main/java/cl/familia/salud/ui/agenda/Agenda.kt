@@ -25,6 +25,9 @@ import cl.familia.salud.ui.Opcion
 import cl.familia.salud.ui.Pantalla
 import cl.familia.salud.ui.Subtitulo
 import cl.familia.salud.ui.Tarjeta
+import cl.familia.salud.ui.Etiqueta
+import cl.familia.salud.ui.Tono
+import androidx.compose.ui.unit.dp
 import cl.familia.salud.ui.Titulo
 import java.time.Instant
 import java.time.ZoneId
@@ -130,11 +133,13 @@ private fun nombre(integrantes: List<IntegranteLocal>, a: Atencion) =
 @Composable
 fun TarjetaAtencion(a: Atencion, nombre: String, abrir: () -> Unit) {
     Tarjeta(abrir, "Ver atención") {
-        Text(cuando(a), style = MaterialTheme.typography.titleMedium)
-        Text("${textoTipo(a.tipo)} de $nombre" + (a.especialidad?.let { " · $it" } ?: ""))
-        Text(textoEstado(a.estado), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(cuando(a), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Text("${textoTipo(a.tipo)} de $nombre" + (a.especialidad?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyLarge)
+        androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+            Etiqueta(textoEstado(a.estado), if (a.estado == Atencion.Estado.confirmada) Tono.Bien else Tono.Neutro)
+            if (a.requiereAcompanante && a.acompananteId == null) Etiqueta("Necesita acompañante", Tono.Atencion)
+        }
         a.acompanante?.let { Text("Acompaña: $it") }
-        if (a.requiereAcompanante && a.acompananteId == null) Text("Necesita acompañante", color = MaterialTheme.colorScheme.error)
         a.preparacion?.let { Text("Preparación: $it") }
     }
 }

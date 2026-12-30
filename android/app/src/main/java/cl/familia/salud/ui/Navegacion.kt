@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import androidx.navigation.compose.rememberNavController
 import cl.familia.salud.Contenedor
 import cl.familia.salud.R
@@ -49,14 +50,14 @@ fun App(c: Contenedor) {
 private fun NavegacionIngreso(c: Contenedor, modifier: Modifier) {
     val nav = rememberNavController()
     val aviso by c.gestor.aviso.collectAsStateWithLifecycle()
-    NavHost(nav, startDestination = "ingreso", modifier = modifier) {
-        composable("ingreso") {
+    NavHost(nav, startDestination = Ruta.Ingreso, modifier = modifier) {
+        composable<Ruta.Ingreso> {
             val vm = viewModel {
                 FormularioViewModel({ c.repositorio.ingresar(it.usuario, it.contrasena, it.dispositivo).desbloqueando(c) }, ::validarIngreso)
             }
-            PantallaIngreso(vm, aviso) { nav.navigate("invitacion") }
+            PantallaIngreso(vm, aviso) { nav.navigate(Ruta.Invitacion) }
         }
-        composable("invitacion") {
+        composable<Ruta.Invitacion> {
             val vm = viewModel {
                 FormularioViewModel(
                     { c.repositorio.usarInvitacion(it.codigo, it.usuario, it.contrasena, it.dispositivo).desbloqueando(c) },

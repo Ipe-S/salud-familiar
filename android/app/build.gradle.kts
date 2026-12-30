@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
 
@@ -35,8 +36,8 @@ android {
         applicationId = "cl.familia.salud"
         minSdk = 26
         targetSdk = 36
-        versionCode = 23
-        versionName = "0.7.1"
+        versionCode = 24
+        versionName = "0.8.0"
         fcm.forEach { (clave, valor) -> buildConfigField("String", "FCM_${clave.uppercase()}", "\"$valor\"") }
     }
 
@@ -105,6 +106,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     testImplementation(libs.junit)
+    testImplementation(libs.androidx.navigation.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.robolectric)

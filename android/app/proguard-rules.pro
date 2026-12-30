@@ -12,3 +12,6 @@
 # SQLCipher usa JNI: sus clases nativas no deben renombrarse.
 -keep class net.zetetic.database.** { *; }
 -keep class net.zetetic.database.sqlcipher.** { *; }
+
+# Rutas de navegación con tipos: Navigation obtiene su serializador por reflexión.
+-keep class cl.familia.salud.ui.Ruta$* { *; }

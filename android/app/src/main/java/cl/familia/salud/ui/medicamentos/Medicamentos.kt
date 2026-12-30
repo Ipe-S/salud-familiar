@@ -27,6 +27,7 @@ import cl.familia.salud.ui.BotonSecundario
 import cl.familia.salud.ui.BotonVolver
 import cl.familia.salud.ui.Pantalla
 import cl.familia.salud.ui.Tarjeta
+import cl.familia.salud.ui.BotonContorno
 import cl.familia.salud.ui.Subtitulo
 import cl.familia.salud.ui.Titulo
 import java.time.Instant
@@ -117,11 +118,11 @@ fun PantallaMedicamentos(
                     Text(textoToma(p, registro, t.zonaHoraria), style = MaterialTheme.typography.titleMedium)
                     if (puedeGestionar && registro?.estado !in setOf("tomada", "omitida")) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BotonSecundario("Tomada a las ${p.cuando.atZone(ZoneId.of(t.zonaHoraria)).format(HORA)}", {
+                            BotonPrincipal("Tomada a las ${p.cuando.atZone(ZoneId.of(t.zonaHoraria)).format(HORA)}", {
                                 alcance.launch { registrar(t.id.toString(), p.id, "tomada"); version++ }
                             })
                         }
-                        BotonSecundario("No se tomó", {
+                        BotonContorno("No se tomó", {
                             alcance.launch {
                                 registrar(t.id.toString(), p.id, "omitida"); version++
                                 omitida = listOfNotNull(TextosMedicamentos.OMISION, t.indicaciones?.let { "Indicaciones de la receta: $it" })

@@ -86,6 +86,28 @@ class PantallasAgendaTest {
 
     @After fun cerrar() = base.close()
 
+    /** Captura PNG en app/build/capturas para revisar el diseño sin teléfono (gráficos nativos de Robolectric). */
+    private fun capturar(nombre: String, oscuro: Boolean, contenido: @Composable () -> Unit) {
+        compose.setContent { cl.familia.salud.ui.TemaSalud(oscuro) { androidx.compose.material3.Surface { contenido() } } }
+        compose.waitForIdle()
+        val vista = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity.window.decorView
+        val imagen = android.graphics.Bitmap.createBitmap(vista.width, vista.height, android.graphics.Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { vista.draw(android.graphics.Canvas(imagen)) }
+        val archivo = java.io.File("build/capturas").apply { mkdirs() }.resolve("$nombre.png")
+        archivo.outputStream().use { imagen.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun `captura agenda clara`() = capturar("agenda-clara", false) { PantallaAgenda(dao, { null }, {}, {}, {}) }
+
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun `captura agenda oscura`() = capturar("agenda-oscura", true) { PantallaAgenda(dao, { null }, {}, {}, {}) }
+
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun `captura medicamentos clara`() = capturar("medicamentos-clara", false) {
+        PantallaMedicamentos(dao, ABUELA, "Abuela Ficticia", true, { _, _, _ -> }, {}, {})
+    }
+
     private fun mostrar(escala: Float, contenido: @Composable () -> Unit) = compose.setContent {
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, escala)) { TemaSalud(contenido) }
     }

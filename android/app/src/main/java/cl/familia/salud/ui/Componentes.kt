@@ -11,6 +11,13 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -32,10 +39,12 @@ fun Tarjeta(alPresionar: (() -> Unit)? = null, accion: String? = null, contenido
     val columna: @Composable () -> Unit = {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = contenido)
     }
+    val colores = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     if (alPresionar == null) {
-        Card(modifier) { columna() }
+        Card(modifier, colors = colores) { columna() }
     } else {
-        Card(alPresionar, modifier.semantics { onClick(label = accion) { alPresionar(); true } }) { columna() }
+        ElevatedCard(alPresionar, modifier.semantics { onClick(label = accion) { alPresionar(); true } },
+            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) { columna() }
     }
 }
 
@@ -49,7 +58,10 @@ fun Dato(etiqueta: String, valor: String) {
 
 @Composable
 fun BotonVolver(volver: () -> Unit) {
-    TextButton(volver, modifier = Modifier.heightIn(min = 48.dp)) { Text("← " + stringResource(R.string.volver)) }
+    TextButton(volver, modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+        Text(stringResource(R.string.volver), modifier = Modifier.padding(start = 8.dp))
+    }
 }
 
 @Composable
@@ -88,4 +100,31 @@ fun Casilla(texto: String, marcada: Boolean, cambiar: (Boolean) -> Unit) {
         androidx.compose.material3.Checkbox(checked = marcada, onCheckedChange = null)
         Text(texto, modifier = Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
     }
+}
+
+/** Tipo de etiqueta: informativa, positiva o de atención. */
+enum class Tono { Neutro, Bien, Atencion }
+
+/** Etiqueta corta de estado (Material 3), con ícono para que no dependa solo del color. */
+@Composable
+fun Etiqueta(texto: String, tono: Tono = Tono.Neutro) {
+    val c = MaterialTheme.colorScheme
+    val (fondo, frente) = when (tono) {
+        Tono.Neutro -> c.secondaryContainer to c.onSecondaryContainer
+        Tono.Bien -> c.primaryContainer to c.onPrimaryContainer
+        Tono.Atencion -> c.errorContainer to c.onErrorContainer
+    }
+    androidx.compose.material3.Surface(color = fondo, contentColor = frente, shape = MaterialTheme.shapes.small) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (tono == Tono.Atencion) Icon(androidx.compose.material.icons.Icons.Filled.Warning, null, Modifier.padding(end = 6.dp))
+            if (tono == Tono.Bien) Icon(androidx.compose.material.icons.Icons.Filled.Check, null, Modifier.padding(end = 6.dp))
+            Text(texto, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** Botón de contorno: alternativa de menor peso junto a una acción principal. */
+@Composable
+fun BotonContorno(texto: String, alPresionar: () -> Unit) {
+    androidx.compose.material3.OutlinedButton(alPresionar, modifier = Modifier.fillMaxWidth().heightIn(min = ALTO_TACTIL)) { Text(texto) }
 }
